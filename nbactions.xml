@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<actions>
+        <action>
+            <actionName>CUSTOM-Run as spring boot</actionName>
+            <displayName>Run as spring boot</displayName>
+            <goals>
+                <goal>spring-boot:run</goal>
+            </goals>
+        </action>
+        <action>
+            <actionName>CUSTOM-site</actionName>
+            <displayName>site</displayName>
+            <goals>
+                <goal>site</goal>
+            </goals>
+        </action>
+        <action>
+            <actionName>CUSTOM-surefire-report:report</actionName>
+            <displayName>surefire-report:report</displayName>
+            <goals>
+                <goal>surefire-report:report</goal>
+            </goals>
+        </action>
+    </actions>
