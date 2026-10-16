@@ -53,7 +53,7 @@ class UserManager {
             lastNameIds.remove(id);
             
             if(lastNameIds.isEmpty()){
-                lastNameToCustomerId.remove(customer.getName());
+                lastNameToCustomerId.remove(customer.getLastName());
             }
         }
         
