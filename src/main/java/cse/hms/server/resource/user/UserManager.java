@@ -27,20 +27,20 @@ class UserManager {
         return userHashMap.getUser(id);
     }
     
-    public boolean addCustomer(String lastName, String phoneNumber, String address, String name){
+    public boolean createCustomer(String lastName, String phoneNumber, String address, String name){
         if(userHashMap.isDuplicateCustomer(phoneNumber)){
             return false;
         }
         int id = nextUserId++;
         User customer = new Customer(lastName, phoneNumber, address, id, name);
-        userHashMap.addUser(customer);
+        userHashMap.putUser(customer);
         lastNameToCustomerId.computeIfAbsent(lastName, key -> new HashSet<>()).add(id);
         //computeIfAbsent()는 해당 성에 대응하는 Set이 없으면 새로 생성하고, 있으면 기존 Set을 반환하는 메서드임.
         nameToUserId.computeIfAbsent(name, key -> new HashSet<>()).add(id);
         return true;
     }
     
-    public boolean deleteCustomer(int id){
+    public boolean removeCustomer(int id){
         User user = userHashMap.getUser(id);
         
         if(!(user instanceof Customer customer)){
@@ -67,12 +67,12 @@ class UserManager {
             }
         }
         
-        userHashMap.deleteUser(id);
+        userHashMap.removeUser(id);
         
         return true;
     }
     
-    public boolean setCustomer(String lastName, String phoneNumber, String address, int id, String name){
+    public boolean updateCustomer(String lastName, String phoneNumber, String address, int id, String name){
         User user = userHashMap.getUser(id);
         
         if(!(user instanceof Customer customer)){
@@ -108,18 +108,18 @@ class UserManager {
         
         User newCustomer = new Customer(lastName, phoneNumber, address, id, name);
         
-        userHashMap.addUser(newCustomer);
+        userHashMap.putUser(newCustomer);
         
         return true;
     }
     
-    public boolean addEmployee(String password, String loginId, boolean role, String name){
+    public boolean createEmployee(String password, String loginId, boolean role, String name){
         if(userHashMap.isDuplicateEmployee(loginId)){
             return false;
         }
         int id = nextUserId++;
         User user = new Employee(password, loginId, role, id, name);
-        userHashMap.addUser(user);
+        userHashMap.putUser(user);
         loginIdToEmployeeId.put(loginId, id);
         nameToUserId.computeIfAbsent(name, key -> new HashSet()).add(id);
         return true;
@@ -141,12 +141,12 @@ class UserManager {
                 nameToUserId.remove(employee.getName());
             }
         }
-        userHashMap.deleteUser(id);
+        userHashMap.removeUser(id);
         
         return true;
     }
     
-    public boolean setEmployee(String password, String loginId, boolean role, int id, String name){
+    public boolean updateEmployee(String password, String loginId, boolean role, int id, String name){
         User user = userHashMap.getUser(id);
         
         if(!(user instanceof Employee employee)){
@@ -174,7 +174,7 @@ class UserManager {
         
         User newEmployee = new Employee(password, loginId, role, id, name);
         
-        userHashMap.addUser(newEmployee);
+        userHashMap.putUser(newEmployee);
         return true;
     }
     

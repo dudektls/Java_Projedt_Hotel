@@ -16,11 +16,11 @@ import java.util.Map;
 class UserHashMap {
     private final Map<Integer, User> userMap = new HashMap<>();
     
-    public void addUser(User user){
+    public void putUser(User user){
         userMap.put(user.getId(), user);
     }
     
-    public void deleteUser(int id){
+    public void removeUser(int id){
         userMap.remove(id);
     }
     

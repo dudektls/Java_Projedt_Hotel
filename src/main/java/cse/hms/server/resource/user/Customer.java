@@ -11,9 +11,9 @@ package cse.hms.server.resource.user;
  * @since 2026. 10. 16.
  */
 class Customer extends User {
-    private String lastName;
-    private String phoneNumber;
-    private String address;
+    private final String lastName;
+    private final String phoneNumber;
+    private final String address;
 
     public Customer(String lastName, String phoneNumber, String address, int id, String name) {
         super(id, name);
@@ -33,18 +33,5 @@ class Customer extends User {
     public String getAddress() {
         return address;
     }
-
-    public void setLastName(String lastName) {
-        this.lastName = lastName;
-    }
-
-    public void setPhoneNumber(String phoneNumber) {
-        this.phoneNumber = phoneNumber;
-    }
-
-    public void setAddress(String address) {
-        this.address = address;
-    }
-
 }
 

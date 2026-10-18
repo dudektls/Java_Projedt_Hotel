@@ -12,10 +12,10 @@ package cse.hms.server.resource.user;
  */
 public class Employee extends User {
     
-    private String password;
-    private String loginId;
+    private final String password;
+    private final String loginId;
     
-    private boolean role; 
+    private final boolean role; 
     //false: STAFF, true: MANAGER
 
     public Employee(String password, String loginId, boolean role, int id, String name) {
@@ -36,17 +36,4 @@ public class Employee extends User {
     public boolean isRole() {
         return role;
     }
-
-    public void setPassword(String password) {
-        this.password = password;
-    }
-
-    public void setLoginId(String loginId) {
-        this.loginId = loginId;
-    }
-
-    public void setRole(boolean role) {
-        this.role = role;
-    }
-
 }
