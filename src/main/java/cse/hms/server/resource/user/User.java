@@ -10,9 +10,9 @@ package cse.hms.server.resource.user;
  * @author namgyumo
  * @since 2026. 10. 16.
  */
-class User {
+public class User {
     protected final int id;
-    protected String name;
+    protected final String name;
 
     public User(int id, String name) {
         this.id = id;
@@ -27,8 +27,4 @@ class User {
         return name;
     }
 
-    public void setName(String name) {
-        this.name = name;
-    }
-    
 }

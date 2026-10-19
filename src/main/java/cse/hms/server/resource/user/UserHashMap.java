@@ -16,19 +16,19 @@ import java.util.Map;
 class UserHashMap {
     private final Map<Integer, User> userMap = new HashMap<>();
     
-    public void addUser(User user){
+    void putUser(User user){
         userMap.put(user.getId(), user);
     }
     
-    public void deleteUser(int id){
+    void removeUser(int id){
         userMap.remove(id);
     }
     
-    public User getUser(int userId){
+    User getUser(int userId){
         return userMap.get(userId);
     }
     
-    public boolean isDuplicateCustomer(String phoneNumber){
+    boolean isDuplicateCustomer(String phoneNumber){
         for(User user : userMap.values()){
             if(user instanceof Customer customer){
                 if(customer.getPhoneNumber().equals(phoneNumber)){
@@ -39,7 +39,7 @@ class UserHashMap {
         return false;
     }
     
-    public boolean isDuplicateEmployee(String loginId){
+    boolean isDuplicateEmployee(String loginId){
         for(User user : userMap.values()) {
             if(user instanceof Employee employee){
                 if(employee.getLoginId().equals(loginId)){

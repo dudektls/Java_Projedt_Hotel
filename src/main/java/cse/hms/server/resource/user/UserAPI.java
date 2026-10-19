@@ -15,27 +15,47 @@ import java.util.ArrayList;
 public class UserAPI {
     private final UserManager userManager = new UserManager();
     
-    public boolean addUser(String lastName, String phoneNumber, String address, String name){
-        return userManager.addCustomer(lastName, phoneNumber, address, name);
+    public boolean createUser(User user){
+        if(user instanceof Employee employee){
+            return createUser(employee.getPassword(),employee.getLoginId(), employee.isRole(), employee.getName());
+        }
+        else if(user instanceof Customer customer){
+            return createUser(customer.getLastName(),customer.getPhoneNumber(), customer.getAddress(), customer.getName());
+        }
+        return false;
     }
     
-    public boolean addUser(String password, String loginId, boolean role, String name){
-        return userManager.addEmployee(password, loginId, role, name);
+    private boolean createUser(String lastName, String phoneNumber, String address, String name){
+        return userManager.createCustomer(lastName, phoneNumber, address, name);
     }
     
-    public boolean setUser(String lastName, String phoneNumber, String address, int id, String name){
-        return userManager.setCustomer(lastName, phoneNumber, address, id, name);
+    private boolean createUser(String password, String loginId, boolean role, String name){
+        return userManager.createEmployee(password, loginId, role, name);
     }
     
-    public boolean setUser(String password, String loginId, boolean role, int id, String name){
-        return userManager.setEmployee(password, loginId, role, id, name);
+    public boolean updateUser(User user){
+        if(user instanceof Customer customer){
+            return updateUser(customer.getLastName(), customer.getPhoneNumber(), customer.getAddress(), customer.getId(), customer.getName());
+        }
+        else if(user instanceof Employee employee){
+            return updateUser(employee.getPassword(), employee.getLoginId(), employee.isRole(),employee.getId(), employee.getName());
+        }
+        return false;
+    }
+    
+    private boolean updateUser(String lastName, String phoneNumber, String address, int id, String name){
+        return userManager.updateCustomer(lastName, phoneNumber, address, id, name);
+    }
+    
+    private boolean updateUser(String password, String loginId, boolean role, int id, String name){
+        return userManager.updateEmployee(password, loginId, role, id, name);
     }
     
     public boolean deleteUser(int id){
         if(userManager.isEmployee(id)){
             return userManager.deleteEmployee(id);
         }
-        return userManager.deleteCustomer(id);
+        return userManager.removeCustomer(id);
     }
     
     public ArrayList<Integer> findLastNameToCustomerId(String lastName){
@@ -46,8 +66,23 @@ public class UserAPI {
         return userManager.findNameToUserId(name);
     }
     
-    public int findLoginIdToEmployeeId(String loginId){
+    public int login(String employeeLoginId, String password){
+        int id = findLoginIdToEmployeeId(employeeLoginId);
+        User user = getUser(id);
+        if(user instanceof Employee employee){
+            if(employee.getPassword().equals(password)){
+                return id;
+            }
+        }
+        return -1;
+    }
+    
+    private int findLoginIdToEmployeeId(String loginId){
         return userManager.findLoginIdToEmployeeId(loginId);
+    }
+    
+    public User getUser(int id){
+        return userManager.getUser(id);
     }
     
     public String getName(int id){
