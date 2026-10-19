@@ -23,11 +23,11 @@ class UserManager {
     private final UserHashMap userHashMap = new UserHashMap();
     private int nextUserId = 1;
     
-    public User getUser(int id){
+    User getUser(int id){
         return userHashMap.getUser(id);
     }
     
-    public boolean createCustomer(String lastName, String phoneNumber, String address, String name){
+    boolean createCustomer(String lastName, String phoneNumber, String address, String name){
         if(userHashMap.isDuplicateCustomer(phoneNumber)){
             return false;
         }
@@ -40,7 +40,7 @@ class UserManager {
         return true;
     }
     
-    public boolean removeCustomer(int id){
+    boolean removeCustomer(int id){
         User user = userHashMap.getUser(id);
         
         if(!(user instanceof Customer customer)){
@@ -72,7 +72,7 @@ class UserManager {
         return true;
     }
     
-    public boolean updateCustomer(String lastName, String phoneNumber, String address, int id, String name){
+    boolean updateCustomer(String lastName, String phoneNumber, String address, int id, String name){
         User user = userHashMap.getUser(id);
         
         if(!(user instanceof Customer customer)){
@@ -113,7 +113,7 @@ class UserManager {
         return true;
     }
     
-    public boolean createEmployee(String password, String loginId, boolean role, String name){
+    boolean createEmployee(String password, String loginId, boolean role, String name){
         if(userHashMap.isDuplicateEmployee(loginId)){
             return false;
         }
@@ -125,7 +125,7 @@ class UserManager {
         return true;
     } 
     
-    public boolean deleteEmployee(int id){
+    boolean deleteEmployee(int id){
         User user = userHashMap.getUser(id);
         
         if(!(user instanceof Employee employee)){
@@ -146,7 +146,7 @@ class UserManager {
         return true;
     }
     
-    public boolean updateEmployee(String password, String loginId, boolean role, int id, String name){
+    boolean updateEmployee(String password, String loginId, boolean role, int id, String name){
         User user = userHashMap.getUser(id);
         
         if(!(user instanceof Employee employee)){
@@ -178,7 +178,7 @@ class UserManager {
         return true;
     }
     
-    public ArrayList<Integer> findLastNameToCustomerId(String lastName){
+    ArrayList<Integer> findLastNameToCustomerId(String lastName){
         Set<Integer> ids = lastNameToCustomerId.get(lastName);
         
         if(ids == null){
@@ -188,7 +188,7 @@ class UserManager {
         return new ArrayList<>(ids);
     }
     
-    public ArrayList<Integer> findNameToUserId(String name){
+    ArrayList<Integer> findNameToUserId(String name){
         Set<Integer> ids = nameToUserId.get(name);
         
         if(ids == null){
@@ -198,14 +198,14 @@ class UserManager {
         return new ArrayList<>(ids);
     }
     
-    public int findLoginIdToEmployeeId(String loginId){
+    int findLoginIdToEmployeeId(String loginId){
         if(loginIdToEmployeeId.get(loginId) == null){
             return -1;
         }
         return loginIdToEmployeeId.get(loginId);
     }
     
-    public boolean isEmployee(int id){
+    boolean isEmployee(int id){
         User user = userHashMap.getUser(id);
         return user instanceof Employee;
     }

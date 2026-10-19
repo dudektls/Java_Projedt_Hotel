@@ -66,7 +66,18 @@ public class UserAPI {
         return userManager.findNameToUserId(name);
     }
     
-    public int findLoginIdToEmployeeId(String loginId){
+    public int login(String employeeLoginId, String password){
+        int id = findLoginIdToEmployeeId(employeeLoginId);
+        User user = getUser(id);
+        if(user instanceof Employee employee){
+            if(employee.getPassword().equals(password)){
+                return id;
+            }
+        }
+        return -1;
+    }
+    
+    private int findLoginIdToEmployeeId(String loginId){
         return userManager.findLoginIdToEmployeeId(loginId);
     }
     
