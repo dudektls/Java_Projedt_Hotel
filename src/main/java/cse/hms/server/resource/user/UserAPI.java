@@ -13,6 +13,7 @@ import java.util.ArrayList;
  * @since 2026. 10. 16.
  */
 public class UserAPI {
+    //todo 리펙토링 해야됨.
     private final UserManager userManager = new UserManager();
     
     public boolean createUser(User user){

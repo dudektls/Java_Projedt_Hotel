@@ -10,22 +10,24 @@ package cse.hms.server.resource.user;
  * @author namgyumo
  * @since 2026. 10. 16.
  */
-public class Employee extends User {
+public class Employee {
     
     private final String password;
     private final String loginId;
-    
+    private final String name;
+    private final int id;
     private final boolean role; 
     //false: STAFF, true: MANAGER
 
-    public Employee(String password, String loginId, boolean role, int id, String name) {
-        super(id, name);
+    public Employee(String password, String loginId, String name, int id, boolean role) {
         this.password = password;
         this.loginId = loginId;
+        this.name = name;
+        this.id = id;
         this.role = role;
     }
 
-    public String getPassword() {
+    String getPassword() {
         return password;
     }
 
@@ -33,7 +35,16 @@ public class Employee extends User {
         return loginId;
     }
 
+    public String getName() {
+        return name;
+    }
+
+    public int getId() {
+        return id;
+    }
+
     public boolean isRole() {
         return role;
     }
+
 }
