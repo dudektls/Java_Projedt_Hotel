@@ -4,13 +4,16 @@
  */
 package cse.hms.server.resource;
 
+import cse.hms.server.ResultCode;
+
 /**
  *
  * @author namgyumo
  */
-interface ResourceInterface<T> {
-    boolean create(T resource);
-    T read(int id);
-    boolean update(T resource);
-    boolean delete(int id);
+interface ResourceInterface<C, R> {
+    ResultCode create(C resource);
+    ResultCode load(R resource);
+    R read(int id);
+    ResultCode update(int id, C resource);
+    ResultCode delete(int id);
 }

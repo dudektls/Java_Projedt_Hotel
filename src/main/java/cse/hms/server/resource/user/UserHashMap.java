@@ -14,39 +14,30 @@ import java.util.Map;
  * @since 2026. 10. 16.
  */
 class UserHashMap {
-    private final Map<Integer, User> userMap = new HashMap<>();
+    private final Map<Integer, Employee> employeeMap = new HashMap<>();
+    private final Map<Integer, Customer> customerMap = new HashMap<>();
     
-    void putUser(User user){
-        userMap.put(user.getId(), user);
+    void putEmployee(Employee employee){
+        employeeMap.put(employee.getId(), employee);
     }
     
-    void removeUser(int id){
-        userMap.remove(id);
+    void removeEmployee(int id){
+        employeeMap.remove(id);
     }
     
-    User getUser(int userId){
-        return userMap.get(userId);
+    Employee getEmployee(int employeeId){
+        return employeeMap.get(employeeId);
+    }
+  
+     void putCustomer(Customer customer){
+        customerMap.put(customer.getId(), customer);
     }
     
-    boolean isDuplicateCustomer(String phoneNumber){
-        for(User user : userMap.values()){
-            if(user instanceof Customer customer){
-                if(customer.getPhoneNumber().equals(phoneNumber)){
-                    return true;
-                }
-            }
-        }
-        return false;
+    void removeCustomer(int id){
+        customerMap.remove(id);
     }
     
-    boolean isDuplicateEmployee(String loginId){
-        for(User user : userMap.values()) {
-            if(user instanceof Employee employee){
-                if(employee.getLoginId().equals(loginId)){
-                    return true;
-                }
-            }
-        }
-        return false;
+    Customer getCustomer(int customerId){
+        return customerMap.get(customerId);
     }
 }

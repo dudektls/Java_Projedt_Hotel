@@ -8,23 +8,21 @@ package cse.hms.server.resource.user;
 /**
  *
  * @author namgyumo
- * @since 2026. 10. 16.
+ * @since 2026. 11. 3.
  */
-public class User {
-    protected final int id;
-    protected final String name;
+class IdMaker {
+    private int nextId;
 
-    public User(int id, String name) {
-        this.id = id;
-        this.name = name;
+    IdMaker(int nextId) {
+        this.nextId = nextId;
     }
 
-    public int getId() {
-        return id;
+    IdMaker() {
+        this.nextId = 0;
     }
-
-    public String getName() {
-        return name;
+    
+    int getNextId(){
+        return nextId++;
     }
-
+    
 }
