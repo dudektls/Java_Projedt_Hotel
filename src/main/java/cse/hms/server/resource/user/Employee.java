@@ -27,7 +27,7 @@ public class Employee {
         this.role = role;
     }
 
-    String getPassword() {
+    public String getPassword() {
         return password;
     }
 

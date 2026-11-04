@@ -10,6 +10,19 @@ package cse.hms.server.resource.user;
  * @author namgyumo
  * @since 2026. 11. 3.
  */
-public class IdMaker {
+class IdMaker {
+    private int nextId;
 
+    IdMaker(int nextId) {
+        this.nextId = nextId;
+    }
+
+    IdMaker() {
+        this.nextId = 0;
+    }
+    
+    int getNextId(){
+        return nextId++;
+    }
+    
 }

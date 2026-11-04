@@ -10,7 +10,7 @@ package cse.hms.server.resource.user;
  * @author namgyumo
  * @since 2026. 10. 16.
  */
-class Customer{
+public class Customer{
     private final String lastName;
     private final String phoneNumber;
     private final String address;

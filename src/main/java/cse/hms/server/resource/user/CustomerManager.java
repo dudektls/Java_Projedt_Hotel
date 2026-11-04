@@ -28,6 +28,9 @@ public class CustomerManager {
     }
     
     ResultCode createCustomer(String lastName, String phoneNumber, String address, String name){
+        if(lastName == null || phoneNumber == null || address == null || name == null){
+            return ResultCode.INVALID_REQUEST;
+        }
         if(phoneNumberToId.containsKey(phoneNumber)){
             return ResultCode.DUPLICATE;
         }
@@ -51,6 +54,9 @@ public class CustomerManager {
     }
     
     ResultCode updateCustomer(String lastName, String phoneNumber, String address, String name, int id){
+        if(lastName == null || phoneNumber == null || address == null || name == null){
+            return ResultCode.INVALID_REQUEST;
+        }
         if(phoneNumberToId.containsKey(phoneNumber)&&phoneNumberToId.get(phoneNumber)!=id){
             return ResultCode.DUPLICATE;
         }
@@ -79,7 +85,22 @@ public class CustomerManager {
         return ResultCode.SUCCESS;
     }
     
-    Customer readCustomer(int id){
-        return hashMap.getCustomer(id);
+    CustomerRead readCustomer(int id){
+        Customer customer = hashMap.getCustomer(id);
+        if(customer == null){
+            return null;
+        }
+        CustomerRead readCustomer = new CustomerRead(customer.getLastName(), customer.getPhoneNumber(), customer.getAddress(), customer.getName(), customer.getId());
+        return readCustomer;
+    }
+    
+    ResultCode loadCustomer(String lastName, String phoneNumber, String address, String name, int id){
+        if(lastName == null || phoneNumber == null || address == null || name == null){
+            return ResultCode.INVALID_REQUEST;
+        }
+        Customer customer = new Customer(lastName, phoneNumber, address, name, id);
+        phoneNumberToId.put(phoneNumber, id);
+        hashMap.putCustomer(customer);
+        return ResultCode.SUCCESS;
     }
 }

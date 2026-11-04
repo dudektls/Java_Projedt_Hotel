@@ -21,7 +21,7 @@ class UserHashMap {
         employeeMap.put(employee.getId(), employee);
     }
     
-    void removeEmloyee(int id){
+    void removeEmployee(int id){
         employeeMap.remove(id);
     }
     
