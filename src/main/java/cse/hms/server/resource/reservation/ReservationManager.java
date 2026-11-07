@@ -63,6 +63,9 @@ class ReservationManager {
         if(reservationMap.getReservation(reservationId) != null){
             return ResultCode.DUPLICATE;
         }
+        if(!(checkIn.isBefore(checkOut)) || guestsNumber < 1){
+            return ResultCode.INVALID_RANGE;
+        }
         Reservation reservation = new Reservation(reservationId, customerId, employeeId, roomId, guestsNumber, price, reservationStatus, paymentStatus, createdAt, modifiedAt, checkIn, checkOut);
         reservationMap.putReservation(reservationId, reservation);
         return ResultCode.SUCCESS;
