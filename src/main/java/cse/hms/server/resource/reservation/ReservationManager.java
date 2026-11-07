@@ -6,6 +6,7 @@
 package cse.hms.server.resource.reservation;
 
 import cse.hms.server.ResultCode;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
@@ -20,8 +21,21 @@ class ReservationManager {
     ReservationManager(int nextReservationId) {
         this.nextReservationId = nextReservationId;
     }
+    
+    private ResultCode isInvalidRange(BigDecimal price, int guestNumber, LocalDateTime checkIn, LocalDateTime checkOut){
+        if(price == null || checkIn == null || checkOut == null){
+            return ResultCode.INVALID_REQUEST;
+        }
+        if(price.signum() < 0 || guestNumber < 1 || !checkIn.isBefore(checkOut)){
+            return ResultCode.INVALID_RANGE;
+        }
+        return ResultCode.SUCCESS;
+    }
 
-    ResultCode createReservation(int customerId, int employeeId, int roomId, int guestsNumber, float price, ReservationStatus reservationStatus, PaymentStatus paymentStatus, LocalDateTime checkIn, LocalDateTime checkOut){
+    ResultCode createReservation(int customerId, int employeeId, int roomId, int guestsNumber, BigDecimal price, ReservationStatus reservationStatus, PaymentStatus paymentStatus, LocalDateTime checkIn, LocalDateTime checkOut){
+        if(ResultCode.SUCCESS != isInvalidRange(price, guestsNumber, checkIn, checkOut)){
+            return isInvalidRange(price, guestsNumber, checkIn, checkOut);
+        }
         if(reservationStatus == null || paymentStatus == null || checkIn == null || checkOut == null){
             return ResultCode.INVALID_REQUEST;
         }
@@ -29,23 +43,20 @@ class ReservationManager {
         if(reservationMap.isCrashedReservation(reservation)){
             return ResultCode.CONFLICT;
         }
-        if(!(checkIn.isBefore(checkOut)) || guestsNumber < 1){
-            return ResultCode.INVALID_RANGE;
-        }
         reservationMap.putReservation(nextReservationId, reservation);
         nextReservationId++;
         return ResultCode.SUCCESS;
     }
     
-    ResultCode updateReservation(int reservationId, int customerId, int employeeId, int roomId, int guestsNumber, float price, ReservationStatus reservationStatus, PaymentStatus paymentStatus, LocalDateTime checkIn, LocalDateTime checkOut){
+    ResultCode updateReservation(int reservationId, int customerId, int employeeId, int roomId, int guestsNumber, BigDecimal price, ReservationStatus reservationStatus, PaymentStatus paymentStatus, LocalDateTime checkIn, LocalDateTime checkOut){
+        if(ResultCode.SUCCESS != isInvalidRange(price, guestsNumber, checkIn, checkOut)){
+            return isInvalidRange(price, guestsNumber, checkIn, checkOut);
+        }
         if(reservationStatus == null || paymentStatus == null || checkIn == null || checkOut == null){
             return ResultCode.INVALID_REQUEST;
         }
         if(reservationMap.getReservation(reservationId) == null){
             return ResultCode.NOT_FOUND;
-        }
-        if(!(checkIn.isBefore(checkOut)) || guestsNumber < 1){
-            return ResultCode.INVALID_RANGE;
         }
         Reservation oldReservation = reservationMap.getReservation(reservationId);
         Reservation reservation = new Reservation(reservationId, customerId, employeeId, roomId, guestsNumber, price, reservationStatus, paymentStatus, oldReservation.getCreatedAt(), checkIn, checkOut);
@@ -56,15 +67,18 @@ class ReservationManager {
         return ResultCode.SUCCESS;
     }
     
-    ResultCode loadReservation(int reservationId, int customerId, int employeeId, int roomId, int guestsNumber, float price, ReservationStatus reservationStatus, PaymentStatus paymentStatus, LocalDateTime createdAt, LocalDateTime modifiedAt, LocalDateTime checkIn, LocalDateTime checkOut){
+    ResultCode loadReservation(int reservationId, int customerId, int employeeId, int roomId, int guestsNumber, BigDecimal price, ReservationStatus reservationStatus, PaymentStatus paymentStatus, LocalDateTime createdAt, LocalDateTime modifiedAt, LocalDateTime checkIn, LocalDateTime checkOut){
+        if(ResultCode.SUCCESS != isInvalidRange(price, guestsNumber, checkIn, checkOut)){
+            return isInvalidRange(price, guestsNumber, checkIn, checkOut);
+        }
         if(reservationStatus == null || paymentStatus == null || checkIn == null || checkOut == null || createdAt == null || modifiedAt == null){
             return ResultCode.INVALID_REQUEST;
         }
         if(reservationMap.getReservation(reservationId) != null){
             return ResultCode.DUPLICATE;
         }
-        if(!(checkIn.isBefore(checkOut)) || guestsNumber < 1){
-            return ResultCode.INVALID_RANGE;
+        if(nextReservationId <= reservationId){
+            nextReservationId = reservationId + 1;
         }
         Reservation reservation = new Reservation(reservationId, customerId, employeeId, roomId, guestsNumber, price, reservationStatus, paymentStatus, createdAt, modifiedAt, checkIn, checkOut);
         reservationMap.putReservation(reservationId, reservation);

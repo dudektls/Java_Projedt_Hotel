@@ -4,6 +4,7 @@
  */
 package cse.hms.server.resource.reservation;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
@@ -15,7 +16,7 @@ public record ReservationCreateRecord(
     int employeeId, 
     int roomId, 
     int guestsNumber, 
-    float price, 
+    BigDecimal price, 
     ReservationStatus reservationStatus, 
     PaymentStatus paymentStatus, 
     LocalDateTime checkIn, 

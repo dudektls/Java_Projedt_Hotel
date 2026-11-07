@@ -6,6 +6,7 @@
 package cse.hms.server.resource.reservation;
 
 import cse.hms.server.ResultCode;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
@@ -24,15 +25,15 @@ public class ReservationAPI {
         this(0);
     }
         
-    public ResultCode create(int customerId, int employeeId, int roomId, int guestsNumber, float price, ReservationStatus reservationStatus, PaymentStatus paymentStatus, LocalDateTime checkIn, LocalDateTime checkOut){
+    public ResultCode create(int customerId, int employeeId, int roomId, int guestsNumber, BigDecimal price, ReservationStatus reservationStatus, PaymentStatus paymentStatus, LocalDateTime checkIn, LocalDateTime checkOut){
         return reservationManager.createReservation(customerId, employeeId, roomId, guestsNumber, price, reservationStatus, paymentStatus, checkIn, checkOut);
     }
     
-    public ResultCode update(int reservationId, int customerId, int employeeId, int roomId, int guestsNumber, float price, ReservationStatus reservationStatus, PaymentStatus paymentStatus, LocalDateTime checkIn, LocalDateTime checkOut){
+    public ResultCode update(int reservationId, int customerId, int employeeId, int roomId, int guestsNumber, BigDecimal price, ReservationStatus reservationStatus, PaymentStatus paymentStatus, LocalDateTime checkIn, LocalDateTime checkOut){
         return reservationManager.updateReservation(reservationId, customerId, employeeId, roomId, guestsNumber, price, reservationStatus, paymentStatus, checkIn, checkOut);
     }
     
-    public ResultCode load(int reservationId, int customerId, int employeeId, int roomId, int guestsNumber, float price, ReservationStatus reservationStatus, PaymentStatus paymentStatus, LocalDateTime createdAt, LocalDateTime modifiedAt, LocalDateTime checkIn, LocalDateTime checkOut){
+    public ResultCode load(int reservationId, int customerId, int employeeId, int roomId, int guestsNumber, BigDecimal price, ReservationStatus reservationStatus, PaymentStatus paymentStatus, LocalDateTime createdAt, LocalDateTime modifiedAt, LocalDateTime checkIn, LocalDateTime checkOut){
         return reservationManager.loadReservation(reservationId, customerId, employeeId, roomId, guestsNumber, price, reservationStatus, paymentStatus, createdAt, modifiedAt, checkIn, checkOut);
     }
     

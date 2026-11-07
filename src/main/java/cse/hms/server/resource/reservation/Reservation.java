@@ -5,6 +5,7 @@
 
 package cse.hms.server.resource.reservation;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 
@@ -19,7 +20,7 @@ class Reservation {
     private final int employeeId;
     private final int roomId;
     private final int guestsNumber;
-    private final float price;
+    private final BigDecimal price;
     private final ReservationStatus reservationStatus;
     private final PaymentStatus paymentStatus;
     private final LocalDateTime createdAt;
@@ -27,7 +28,7 @@ class Reservation {
     private final LocalDateTime checkIn;
     private final LocalDateTime checkOut;
 
-    Reservation(int reservationId, int customerId, int employeeId, int roomId, int guestsNumber, float price, ReservationStatus reservationStatus, PaymentStatus paymentStatus, LocalDateTime createdAt, LocalDateTime modifiedAt, LocalDateTime checkIn, LocalDateTime checkOut) {
+    Reservation(int reservationId, int customerId, int employeeId, int roomId, int guestsNumber, BigDecimal price, ReservationStatus reservationStatus, PaymentStatus paymentStatus, LocalDateTime createdAt, LocalDateTime modifiedAt, LocalDateTime checkIn, LocalDateTime checkOut) {
         this.reservationId = reservationId;
         this.customerId = customerId;
         this.employeeId = employeeId;
@@ -42,7 +43,7 @@ class Reservation {
         this.checkOut = checkOut;
     }
 
-    Reservation(int reservationId, int customerId, int employeeId, int roomId, int guestsNumber, float price, ReservationStatus reservationStatus, PaymentStatus paymentStatus, LocalDateTime checkIn, LocalDateTime checkOut) {
+    Reservation(int reservationId, int customerId, int employeeId, int roomId, int guestsNumber, BigDecimal price, ReservationStatus reservationStatus, PaymentStatus paymentStatus, LocalDateTime checkIn, LocalDateTime checkOut) {
         this.reservationId = reservationId;
         this.customerId = customerId;
         this.employeeId = employeeId;
@@ -57,7 +58,7 @@ class Reservation {
         this.modifiedAt = this.createdAt;
     }
 
-    Reservation(int reservationId, int customerId, int employeeId, int roomId, int guestsNumber, float price, ReservationStatus reservationStatus, PaymentStatus paymentStatus, LocalDateTime createdAt, LocalDateTime checkIn, LocalDateTime checkOut) {
+    Reservation(int reservationId, int customerId, int employeeId, int roomId, int guestsNumber, BigDecimal price, ReservationStatus reservationStatus, PaymentStatus paymentStatus, LocalDateTime createdAt, LocalDateTime checkIn, LocalDateTime checkOut) {
         this.reservationId = reservationId;
         this.customerId = customerId;
         this.employeeId = employeeId;
@@ -92,7 +93,7 @@ class Reservation {
         return guestsNumber;
     }
 
-    float getPrice() {
+    BigDecimal getPrice() {
         return price;
     }
 
