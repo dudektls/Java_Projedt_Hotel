@@ -25,4 +25,16 @@ class IdMaker {
         return nextId++;
     }
     
+    int showNextId(){
+        return nextId;
+    }
+    
+    boolean setNextId(int newNextId){
+        if(nextId > newNextId){
+            return false;
+        }
+        nextId = newNextId;
+        return true;
+    }
+    
 }

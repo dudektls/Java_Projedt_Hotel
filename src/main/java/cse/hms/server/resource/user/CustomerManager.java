@@ -98,8 +98,11 @@ class CustomerManager {
         if(lastName == null || phoneNumber == null || address == null || name == null){
             return ResultCode.INVALID_REQUEST;
         }
-        if(hashMap.getCustomer(id) != null || phoneNumberToId.containsKey(phoneNumber)){
+        if(hashMap.getCustomer(id) != null || hashMap.getEmployee(id) != null || phoneNumberToId.containsKey(phoneNumber)){
             return ResultCode.DUPLICATE;
+        }
+        if(idMaker.showNextId() <= id){
+            idMaker.setNextId(id+1);
         }
         Customer customer = new Customer(lastName, phoneNumber, address, name, id);
         phoneNumberToId.put(phoneNumber, id);

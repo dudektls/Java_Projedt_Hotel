@@ -37,6 +37,10 @@ public final class UserPackageTest {
                 UserPackageTest::loadingDuplicateCustomerIdIsRejected);
         run("복원 시 직원 로그인 ID 중복 거부",
                 UserPackageTest::loadingDuplicateEmployeeLoginIsRejected);
+        run("고객·직원 간 동일 ID 복원 거부",
+                UserPackageTest::loadingCrossTypeDuplicateIdIsRejected);
+        run("복원 후 공통 ID 이어서 발급",
+                UserPackageTest::loadedIdAdvancesForBothTypes);
 
         System.out.printf("결과: 통과 %d, 실패 %d%n", passed, failed);
         if (failed != 0) {
@@ -238,6 +242,53 @@ public final class UserPackageTest {
         expect(ResultCode.SUCCESS,
                 users.login("staff", "first-pass"));
         expect(null, users.readEmployee(11));
+    }
+
+    private static void loadingCrossTypeDuplicateIdIsRejected() {
+        UserAPI source = new UserAPI(30);
+        expect(ResultCode.SUCCESS,
+                source.create("secret", "staff", "Mina", false));
+        String hash = source.readEmployee(30).password();
+
+        UserAPI customerFirst = new UserAPI();
+        expect(ResultCode.SUCCESS,
+                customerFirst.load("Kim", "010-1111", "Busan", "Jisu", 7));
+        expect(ResultCode.DUPLICATE,
+                customerFirst.load(hash, "staff", "Mina", 7, false));
+        check(customerFirst.readCustomer(7) != null,
+                "고객 ID 7은 유지되어야 합니다");
+        expect(null, customerFirst.readEmployee(7));
+        expect(ResultCode.SUCCESS, customerFirst.delete(7));
+        expect(ResultCode.NOT_FOUND, customerFirst.delete(7));
+
+        UserAPI employeeFirst = new UserAPI();
+        expect(ResultCode.SUCCESS,
+                employeeFirst.load(hash, "staff", "Mina", 7, false));
+        expect(ResultCode.DUPLICATE,
+                employeeFirst.load("Kim", "010-1111", "Busan", "Jisu", 7));
+        check(employeeFirst.readEmployee(7) != null,
+                "직원 ID 7은 유지되어야 합니다");
+        expect(null, employeeFirst.readCustomer(7));
+        expect(ResultCode.SUCCESS,
+                employeeFirst.login("staff", "secret"));
+        expect(ResultCode.SUCCESS, employeeFirst.delete(7));
+        expect(ResultCode.NOT_FOUND, employeeFirst.delete(7));
+    }
+
+    private static void loadedIdAdvancesForBothTypes() {
+        UserAPI users = new UserAPI();
+
+        expect(ResultCode.SUCCESS,
+                users.load("Kim", "010-1111", "Busan", "Mina", 7));
+        expect(ResultCode.SUCCESS,
+                users.create("secret", "staff", "Jisu", false));
+        check(users.readEmployee(8) != null,
+                "고객 ID 7 다음에는 직원 ID 8을 발급해야 합니다");
+
+        expect(ResultCode.SUCCESS,
+                users.create("Lee", "010-2222", "Seoul", "Ara"));
+        check(users.readCustomer(9) != null,
+                "직원 ID 8 다음에는 고객 ID 9를 발급해야 합니다");
     }
 
     private static void run(String name, Runnable test) {
