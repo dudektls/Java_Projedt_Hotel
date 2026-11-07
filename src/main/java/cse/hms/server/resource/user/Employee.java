@@ -10,7 +10,7 @@ package cse.hms.server.resource.user;
  * @author namgyumo
  * @since 2026. 10. 16.
  */
-public class Employee {
+class Employee {
     
     private final String password;
     private final String loginId;
@@ -19,7 +19,7 @@ public class Employee {
     private final boolean role; 
     //false: STAFF, true: MANAGER
 
-    public Employee(String password, String loginId, String name, int id, boolean role) {
+    Employee(String password, String loginId, String name, int id, boolean role) {
         this.password = password;
         this.loginId = loginId;
         this.name = name;
@@ -27,23 +27,23 @@ public class Employee {
         this.role = role;
     }
 
-    public String getPassword() {
+    String getPassword() {
         return password;
     }
 
-    public String getLoginId() {
+    String getLoginId() {
         return loginId;
     }
 
-    public String getName() {
+    String getName() {
         return name;
     }
 
-    public int getId() {
+    int getId() {
         return id;
     }
 
-    public boolean isRole() {
+    boolean isRole() {
         return role;
     }
 

@@ -7,7 +7,6 @@ package cse.hms.server.resource;
 
 import cse.hms.server.ResultCode;
 import cse.hms.server.resource.user.EmployeeCreateRecord;
-import cse.hms.server.resource.user.Employee;
 import cse.hms.server.resource.user.EmployeeRead;
 import cse.hms.server.resource.user.UserAPI;
 
@@ -42,6 +41,10 @@ final class EmployeeInterface implements ResourceInterface<EmployeeCreateRecord,
     
     public EmployeeRead read(int id){
         return userapi.readEmployee(id);
+    }
+    
+    public ResultCode login(String loginId, String password){
+        return userapi.login(loginId,password);
     }
 }
 

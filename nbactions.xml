@@ -21,4 +21,16 @@
                 <goal>surefire-report:report</goal>
             </goals>
         </action>
+        <action>
+            <actionName>CUSTOM-User package tests</actionName>
+            <displayName>User package tests</displayName>
+            <goals>
+                <goal>test-compile</goal>
+                <goal>org.codehaus.mojo:exec-maven-plugin:3.6.3:java</goal>
+            </goals>
+            <properties>
+                <exec.mainClass>cse.hms.server.resource.user.UserPackageTest</exec.mainClass>
+                <exec.classpathScope>test</exec.classpathScope>
+            </properties>
+        </action>
     </actions>
