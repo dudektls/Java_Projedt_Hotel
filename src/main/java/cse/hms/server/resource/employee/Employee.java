@@ -3,7 +3,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 
-package cse.hms.server.resource.user;
+package cse.hms.server.resource.employee;
 
 /**
  *

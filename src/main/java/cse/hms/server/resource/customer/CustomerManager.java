@@ -3,11 +3,13 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 
-package cse.hms.server.resource.user;
+package cse.hms.server.resource.customer;
 
 import cse.hms.server.ResultCode;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -17,14 +19,18 @@ import java.util.Set;
  * @since 2026. 11. 3.
  */
 class CustomerManager {
-    private final UserHashMap hashMap;
-    private final IdMaker idMaker;
     private final Map<String, Set<Integer>> lastNameToId = new HashMap<>();
     private final Map<String, Integer> phoneNumberToId = new HashMap<>();
+    private final CustomerHashMap hashMap = new CustomerHashMap();
+    private int nextId;
 
-    CustomerManager(UserHashMap hashMap, IdMaker idMaker) {
-        this.hashMap = hashMap;
-        this.idMaker = idMaker;
+    CustomerManager(int nextId) {
+        this.nextId = nextId;
+    }
+    
+    private CustomerRead makeCustomerRead(Customer customer){
+        CustomerRead customerRead = new CustomerRead(customer.getLastName(), customer.getPhoneNumber(), customer.getAddress(), customer.getName(), customer.getId());
+        return customerRead;
     }
     
     ResultCode createCustomer(String lastName, String phoneNumber, String address, String name){
@@ -34,11 +40,12 @@ class CustomerManager {
         if(phoneNumberToId.containsKey(phoneNumber)){
             return ResultCode.DUPLICATE;
         }
-        int id = idMaker.getNextId();
+        int id = nextId;
         Customer customer = new Customer(lastName, phoneNumber, address, name, id);
         hashMap.putCustomer(customer);
         lastNameToId.computeIfAbsent(lastName, key -> new HashSet<>()).add(id);
         phoneNumberToId.put(phoneNumber, id);
+        nextId++;
         return ResultCode.SUCCESS;
     }
     
@@ -98,16 +105,45 @@ class CustomerManager {
         if(lastName == null || phoneNumber == null || address == null || name == null){
             return ResultCode.INVALID_REQUEST;
         }
-        if(hashMap.getCustomer(id) != null || hashMap.getEmployee(id) != null || phoneNumberToId.containsKey(phoneNumber)){
+        if(hashMap.getCustomer(id) != null || phoneNumberToId.containsKey(phoneNumber)){
             return ResultCode.DUPLICATE;
         }
-        if(idMaker.showNextId() <= id){
-            idMaker.setNextId(id+1);
+        if(nextId <= id){
+            nextId = id+1;
         }
         Customer customer = new Customer(lastName, phoneNumber, address, name, id);
         phoneNumberToId.put(phoneNumber, id);
         lastNameToId.computeIfAbsent(lastName, key -> new HashSet<>()).add(id);
         hashMap.putCustomer(customer);
         return ResultCode.SUCCESS;
+    }
+    
+    List<CustomerRead> saveCustomer(){
+        List<CustomerRead> customers = new ArrayList<>();
+        for(Customer customer : hashMap.getCustomerList()){
+            CustomerRead customerSave = makeCustomerRead(customer);
+            customers.add(customerSave);
+        }
+        return customers;
+    }
+    
+    List<CustomerRead> searchLastName(String lastName){
+        List<CustomerRead> customers = new ArrayList<>();
+        Set<Integer> ids = lastNameToId.get(lastName);
+        if(ids == null){
+            return null;
+        }
+        for(int id : ids){
+            Customer customer = hashMap.getCustomer(id);
+            if(customer == null){
+                continue;
+            }
+            CustomerRead customerRead = makeCustomerRead(customer);
+            if(customerRead == null){
+                continue;
+            }
+            customers.add(customerRead);
+        }
+        return customers;
     }
 }

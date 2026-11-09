@@ -2,13 +2,13 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Record.java to edit this template
  */
-package cse.hms.server.resource.user;
+package cse.hms.server.resource.employee;
 
 /**
  *
  * @author namgyumo
  */
-public record EmployeeRead(
+public record EmployeeSaveRecord(
     String password,
     String loginId, 
     String name, 
