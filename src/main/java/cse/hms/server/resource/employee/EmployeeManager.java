@@ -3,12 +3,13 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 
-package cse.hms.server.resource.user;
+package cse.hms.server.resource.employee;
 
 import cse.hms.server.ResultCode;
 import java.security.MessageDigest;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -17,13 +18,12 @@ import java.util.Map;
  * @since 2026. 11. 3.
  */
 class EmployeeManager {
-    private final UserHashMap hashMap;
+    private final EmployeeHashMap hashMap = new EmployeeHashMap();
     private final Map<String, Integer> loginIdToId = new HashMap<>();
-    private final IdMaker idMaker;
+    private int nextId;
 
-    EmployeeManager(UserHashMap hashMap, IdMaker idMaker) {
-        this.hashMap = hashMap;
-        this.idMaker = idMaker;
+    EmployeeManager(int nextId) {
+        this.nextId = nextId;
     }
     
     private String passwordToHash(String password){
@@ -48,10 +48,11 @@ class EmployeeManager {
             return ResultCode.DUPLICATE;
         }
         String password = passwordToHash(lowPassword);
-        int id = idMaker.getNextId();
+        int id = nextId;
         Employee employee = new Employee(password, loginId, name, id, role);
         loginIdToId.put(loginId, id);
         hashMap.putEmployee(employee);
+        nextId++;
         return ResultCode.SUCCESS;
     }
     
@@ -89,7 +90,7 @@ class EmployeeManager {
         if(employee == null){
             return null;
         }
-        EmployeeRead readEmployee = new EmployeeRead(employee.getPassword(), employee.getLoginId(),employee.getName(), employee.isRole(), employee.getId());
+        EmployeeRead readEmployee = new EmployeeRead(employee.getLoginId(),employee.getName(), employee.isRole(), employee.getId());
         return readEmployee;
     }
     
@@ -113,15 +114,24 @@ class EmployeeManager {
         if(password == null || loginId == null || name == null){
             return ResultCode.INVALID_REQUEST;
         }
-        if(hashMap.getEmployee(id) != null || hashMap.getCustomer(id) != null || loginIdToId.containsKey(loginId)){
+        if(hashMap.getEmployee(id) != null || loginIdToId.containsKey(loginId)){
             return ResultCode.DUPLICATE;
         }
-        if(idMaker.showNextId() <= id){
-            idMaker.setNextId(id+1);
+        if(nextId <= id){
+            nextId = id+1;
         }
         Employee employee = new Employee(password, loginId, name, id, role);
         loginIdToId.put(loginId, id);
         hashMap.putEmployee(employee);
         return ResultCode.SUCCESS;
+    }
+    
+    List<EmployeeSaveRecord> saveEmployee(){
+        List<EmployeeSaveRecord> employees =  new ArrayList<>();
+        for(Employee employee : hashMap.getEmployeeList()){
+            EmployeeSaveRecord employeeSave = new EmployeeSaveRecord(employee.getPassword(), employee.getLoginId(),employee.getName(), employee.isRole(), employee.getId());
+            employees.add(employeeSave);
+        }
+        return employees;
     }
 }
