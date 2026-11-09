@@ -28,6 +28,11 @@ class CustomerManager {
         this.nextId = nextId;
     }
     
+    private CustomerRead makeCustomerRead(Customer customer){
+        CustomerRead customerRead = new CustomerRead(customer.getLastName(), customer.getPhoneNumber(), customer.getAddress(), customer.getName(), customer.getId());
+        return customerRead;
+    }
+    
     ResultCode createCustomer(String lastName, String phoneNumber, String address, String name){
         if(lastName == null || phoneNumber == null || address == null || name == null){
             return ResultCode.INVALID_REQUEST;
@@ -116,8 +121,28 @@ class CustomerManager {
     List<CustomerRead> saveCustomer(){
         List<CustomerRead> customers = new ArrayList<>();
         for(Customer customer : hashMap.getCustomerList()){
-            CustomerRead customerSave = new CustomerRead(customer.getLastName(), customer.getPhoneNumber(), customer.getAddress(), customer.getName(), customer.getId());
+            CustomerRead customerSave = makeCustomerRead(customer);
             customers.add(customerSave);
+        }
+        return customers;
+    }
+    
+    List<CustomerRead> searchLastName(String lastName){
+        List<CustomerRead> customers = new ArrayList<>();
+        Set<Integer> ids = lastNameToId.get(lastName);
+        if(ids == null){
+            return null;
+        }
+        for(int id : ids){
+            Customer customer = hashMap.getCustomer(id);
+            if(customer == null){
+                continue;
+            }
+            CustomerRead customerRead = makeCustomerRead(customer);
+            if(customerRead == null){
+                continue;
+            }
+            customers.add(customerRead);
         }
         return customers;
     }

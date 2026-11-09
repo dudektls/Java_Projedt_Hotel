@@ -62,5 +62,9 @@ public class CustomerAPI implements ResourceInterface <CustomerCreateRecord, Cus
     public Class<CustomerRead> type(){
         return CustomerRead.class;
     }
+    
+    public List<CustomerRead> search(String lastName){
+        return customerManager.searchLastName(lastName);
+    }
 }
 
