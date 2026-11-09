@@ -10,14 +10,14 @@ package cse.hms.server.resource.user;
  * @author namgyumo
  * @since 2026. 10. 16.
  */
-public class Customer{
+class Customer{
     private final String lastName;
     private final String phoneNumber;
     private final String address;
     private final String name;
     private final int id;
 
-    public Customer(String lastName, String phoneNumber, String address, String name, int id) {
+    Customer(String lastName, String phoneNumber, String address, String name, int id) {
         this.lastName = lastName;
         this.phoneNumber = phoneNumber;
         this.address = address;
@@ -25,23 +25,23 @@ public class Customer{
         this.id = id;
     }
 
-    public String getLastName() {
+    String getLastName() {
         return lastName;
     }
 
-    public String getPhoneNumber() {
+    String getPhoneNumber() {
         return phoneNumber;
     }
 
-    public String getAddress() {
+    String getAddress() {
         return address;
     }
 
-    public String getName() {
+    String getName() {
         return name;
     }
 
-    public int getId() {
+    int getId() {
         return id;
     }
 

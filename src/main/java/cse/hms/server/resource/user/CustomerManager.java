@@ -16,13 +16,13 @@ import java.util.Set;
  * @author namgyumo
  * @since 2026. 11. 3.
  */
-public class CustomerManager {
+class CustomerManager {
     private final UserHashMap hashMap;
     private final IdMaker idMaker;
     private final Map<String, Set<Integer>> lastNameToId = new HashMap<>();
     private final Map<String, Integer> phoneNumberToId = new HashMap<>();
 
-    public CustomerManager(UserHashMap hashMap, IdMaker idMaker) {
+    CustomerManager(UserHashMap hashMap, IdMaker idMaker) {
         this.hashMap = hashMap;
         this.idMaker = idMaker;
     }
@@ -98,8 +98,15 @@ public class CustomerManager {
         if(lastName == null || phoneNumber == null || address == null || name == null){
             return ResultCode.INVALID_REQUEST;
         }
+        if(hashMap.getCustomer(id) != null || hashMap.getEmployee(id) != null || phoneNumberToId.containsKey(phoneNumber)){
+            return ResultCode.DUPLICATE;
+        }
+        if(idMaker.showNextId() <= id){
+            idMaker.setNextId(id+1);
+        }
         Customer customer = new Customer(lastName, phoneNumber, address, name, id);
         phoneNumberToId.put(phoneNumber, id);
+        lastNameToId.computeIfAbsent(lastName, key -> new HashSet<>()).add(id);
         hashMap.putCustomer(customer);
         return ResultCode.SUCCESS;
     }

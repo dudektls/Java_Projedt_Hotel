@@ -8,6 +8,7 @@ package cse.hms.server.resource.user;
 import cse.hms.server.ResultCode;
 import java.security.MessageDigest;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 
 /**
@@ -15,12 +16,12 @@ import java.util.Map;
  * @author namgyumo
  * @since 2026. 11. 3.
  */
-public class EmployeeManager {
+class EmployeeManager {
     private final UserHashMap hashMap;
     private final Map<String, Integer> loginIdToId = new HashMap<>();
     private final IdMaker idMaker;
 
-    public EmployeeManager(UserHashMap hashMap, IdMaker idMaker) {
+    EmployeeManager(UserHashMap hashMap, IdMaker idMaker) {
         this.hashMap = hashMap;
         this.idMaker = idMaker;
     }
@@ -111,6 +112,12 @@ public class EmployeeManager {
     ResultCode loadEmployee(String password, String loginId, String name, int id, boolean role){
         if(password == null || loginId == null || name == null){
             return ResultCode.INVALID_REQUEST;
+        }
+        if(hashMap.getEmployee(id) != null || hashMap.getCustomer(id) != null || loginIdToId.containsKey(loginId)){
+            return ResultCode.DUPLICATE;
+        }
+        if(idMaker.showNextId() <= id){
+            idMaker.setNextId(id+1);
         }
         Employee employee = new Employee(password, loginId, name, id, role);
         loginIdToId.put(loginId, id);
