@@ -4,7 +4,9 @@
  */
 package cse.hms.server.resource.reservation;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -26,6 +28,14 @@ class ReservationHashMap {
 
     Reservation getReservation(int id) {
         return reservationMap.get(id);
+    }
+    
+    List<Reservation> getReservationList(){
+        List<Reservation> reservations = new ArrayList<>();
+        for(Reservation reservation : reservationMap.values()){
+            reservations.add(reservation);
+        }
+        return reservations;
     }
 
     boolean isCrashedReservation(Reservation newReservation) {

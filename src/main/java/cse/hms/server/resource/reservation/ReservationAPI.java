@@ -6,15 +6,15 @@
 package cse.hms.server.resource.reservation;
 
 import cse.hms.server.ResultCode;
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import cse.hms.server.resource.ResourceInterface;
+import java.util.List;
 
 /**
  *
  * @author namgyumo
  * @since 2026. 10. 16.
  */
-public class ReservationAPI {
+public class ReservationAPI implements ResourceInterface <ReservationCreateRecord, ReservationRead, ReservationRead> {
     private final ReservationManager reservationManager;
 
     public ReservationAPI(int nextId) {
@@ -25,16 +25,25 @@ public class ReservationAPI {
         this(0);
     }
         
-    public ResultCode create(int customerId, int employeeId, int roomId, int guestsNumber, BigDecimal price, ReservationStatus reservationStatus, PaymentStatus paymentStatus, LocalDateTime checkIn, LocalDateTime checkOut){
-        return reservationManager.createReservation(customerId, employeeId, roomId, guestsNumber, price, reservationStatus, paymentStatus, checkIn, checkOut);
+    public ResultCode create(ReservationCreateRecord reservation){
+        if(reservation == null) {
+            return ResultCode.INVALID_REQUEST;
+        }
+        return reservationManager.createReservation(reservation.customerId(), reservation.employeeId(), reservation.roomId(), reservation.guestsNumber(), reservation.price(), reservation.reservationStatus(), reservation.paymentStatus(), reservation.checkIn(), reservation.checkOut());
     }
     
-    public ResultCode update(int reservationId, int customerId, int employeeId, int roomId, int guestsNumber, BigDecimal price, ReservationStatus reservationStatus, PaymentStatus paymentStatus, LocalDateTime checkIn, LocalDateTime checkOut){
-        return reservationManager.updateReservation(reservationId, customerId, employeeId, roomId, guestsNumber, price, reservationStatus, paymentStatus, checkIn, checkOut);
+    public ResultCode update (int reservationId, ReservationCreateRecord reservation){
+        if(reservation == null) {
+            return ResultCode.INVALID_REQUEST;
+        }
+        return reservationManager.updateReservation(reservationId, reservation.customerId(), reservation.employeeId(), reservation.roomId(), reservation.guestsNumber(), reservation.price(), reservation.reservationStatus(), reservation.paymentStatus(), reservation.checkIn(), reservation.checkOut());
     }
     
-    public ResultCode load(int reservationId, int customerId, int employeeId, int roomId, int guestsNumber, BigDecimal price, ReservationStatus reservationStatus, PaymentStatus paymentStatus, LocalDateTime createdAt, LocalDateTime modifiedAt, LocalDateTime checkIn, LocalDateTime checkOut){
-        return reservationManager.loadReservation(reservationId, customerId, employeeId, roomId, guestsNumber, price, reservationStatus, paymentStatus, createdAt, modifiedAt, checkIn, checkOut);
+    public ResultCode load(ReservationRead reservation){
+        if(reservation == null) {
+            return ResultCode.INVALID_REQUEST;
+        }
+        return reservationManager.loadReservation(reservation.reservationId(), reservation.customerId(), reservation.employeeId(), reservation.roomId(), reservation.guestsNumber(), reservation.price(), reservation.reservationStatus(), reservation.paymentStatus(), reservation.createdAt(), reservation.modifiedAt(), reservation.checkIn(), reservation.checkOut());
     }
     
     public ResultCode delete(int reservationId){
@@ -43,5 +52,13 @@ public class ReservationAPI {
     
     public ReservationRead read(int reservationId){
         return reservationManager.read(reservationId);
+    }
+    
+    public List<ReservationRead> saves(){
+        return reservationManager.save();
+    }
+    
+    public Class<ReservationRead> type(){
+        return ReservationRead.class;
     }
 }

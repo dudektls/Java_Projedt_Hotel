@@ -5,15 +5,18 @@
 package cse.hms.server.resource;
 
 import cse.hms.server.ResultCode;
+import java.util.List;
 
 /**
  *
  * @author namgyumo
  */
-interface ResourceInterface<C, R> {
+public interface ResourceInterface<C, R, S> {
     ResultCode create(C resource);
-    ResultCode load(R resource);
+    ResultCode load(S resource);
     R read(int id);
     ResultCode update(int id, C resource);
     ResultCode delete(int id);
+    List<S> saves();
+    Class<S> type();
 }
