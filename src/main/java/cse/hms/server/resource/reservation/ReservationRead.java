@@ -17,11 +17,14 @@ public record ReservationRead(
     int employeeId, 
     int roomId, 
     int guestsNumber, 
+    String creditNumber,
     BigDecimal price, 
     ReservationStatus reservationStatus, 
     PaymentStatus paymentStatus, 
     LocalDateTime createdAt, 
     LocalDateTime modifiedAt, 
     LocalDateTime checkIn, 
-    LocalDateTime checkOut
+    LocalDateTime checkOut,
+    LocalDateTime expectedCheckIn,
+    LocalDateTime expectedCheckOut
 ) {}
