@@ -17,16 +17,21 @@ import java.util.List;
 public class IOManagerAPI {
     private final InputManager inputManager = new InputManager();
     private final OutputManager outputManager = new OutputManager();
+    private final EncryptionManager encryption;
+    
+    public IOManagerAPI(){
+        encryption = new EncryptionManager(inputManager, outputManager);
+    }
     
     public <T> ResultCode save(Class<T> type, Object data)throws IOException {
-        return outputManager.saveFile(type, data);
+        return encryption.output(type, data);
     }
     
     public <T> List<T> load(Class<T> type) throws IOException{
-        return inputManager.readList(type);
+        return encryption.inputList(type);
     }
     
     public <T> T loadOne(Class<T> type) throws IOException{
-        return inputManager.readOne(type);
+        return encryption.input(type);
     }
 }
