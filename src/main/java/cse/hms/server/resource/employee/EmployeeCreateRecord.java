@@ -11,6 +11,7 @@ package cse.hms.server.resource.employee;
 public record EmployeeCreateRecord(
     String lowPassword,
     String loginId, 
+    String lastName,
     String name, 
     boolean role
 ) {}

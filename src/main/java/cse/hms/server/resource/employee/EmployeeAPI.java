@@ -6,6 +6,7 @@
 package cse.hms.server.resource.employee;
 
 import cse.hms.server.ResultCode;
+import cse.hms.server.ResultRecord;
 import cse.hms.server.resource.ResourceInterface;
 import java.util.List;
 
@@ -29,41 +30,40 @@ public class EmployeeAPI implements ResourceInterface<EmployeeCreateRecord, Empl
         if(employee == null){
             return ResultCode.INVALID_REQUEST;
         }
-        return employeeManager.createEmployee(employee.lowPassword(), employee.loginId(), employee.name(), employee.role());
+        return employeeManager.createEmployee(employee.lowPassword(), employee.loginId(), employee.lastName(), employee.name(), employee.role());
     }
     
     public ResultCode load(EmployeeSaveRecord employee){
         if(employee == null){
             return ResultCode.INVALID_REQUEST;
         }
-        return employeeManager.loadEmployee(employee.password(), employee.loginId(), employee.name(), employee.id(), employee.role());
+        return employeeManager.loadEmployee(employee.password(), employee.loginId(), employee.lastName(), employee.name(), employee.id(), employee.isManager());
     }
     
     public ResultCode update(int id, EmployeeCreateRecord employee){
         if(employee == null){
             return ResultCode.INVALID_REQUEST;
         }
-        return employeeManager.updateEmployee(employee.lowPassword(), employee.loginId(), employee.name(), id, employee.role());
+        return employeeManager.updateEmployee(employee.lowPassword(), employee.loginId(), employee.lastName(), employee.name(), id, employee.role());
     }
     
     public ResultCode delete(int id){
         return employeeManager.deleteEmployee(id);
     }
     
-    public EmployeeRead read(int id){
+    public ResultRecord<EmployeeRead> read(int id){
         return employeeManager.readEmployee(id);
     }
     
-    public ResultCode login(String loginId, String password){
+    public ResultRecord<EmployeeRead> login(String loginId, String password){
         return employeeManager.login(loginId,password);
     }
     
-    public List<EmployeeSaveRecord> saves(){
+    public ResultRecord<List<EmployeeSaveRecord>> saves(){
         return employeeManager.saveEmployee();
     }
     
     public Class<EmployeeSaveRecord> type(){
         return EmployeeSaveRecord.class;
     }
-    
 }
