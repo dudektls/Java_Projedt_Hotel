@@ -7,6 +7,9 @@ package cse.hms.server.resource.employee;
 
 import cse.hms.server.ResultCode;
 import cse.hms.server.ResultRecord;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
 import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -38,8 +41,10 @@ class EmployeePackageTest {
 
         EmployeeSaveRecord saved = savedEmployee(api, 20);
         assertNotEquals("secret", saved.password());
-        assertTrue(saved.password().matches("[0-9a-f]{64}"));
+        assertTrue(saved.password().startsWith("pbkdf2-sha256-hmac$600000$"));
         assertEquals(expected.loginId(), saved.loginId());
+        assertEquals(ResultCode.SUCCESS, api.create(employee("secret", "staff2", "Lee", "Jisu", false)));
+        assertNotEquals(saved.password(), savedEmployee(api, 21).password());
     }
 
     @Test
@@ -96,13 +101,15 @@ class EmployeePackageTest {
 
     @Test
     void saveLoadPreservesPasswordHashAndAdvancesId() {
-        EmployeeAPI original = new EmployeeAPI(40);
+        byte[] passwordKey = new byte[32];
+        new SecureRandom().nextBytes(passwordKey);
+        EmployeeAPI original = new EmployeeAPI(passwordKey, 40);
         assertEquals(ResultCode.SUCCESS, original.create(employee("secret", "staff", "Kim", "Mina", true)));
         EmployeeSaveRecord saved = savedEmployee(original, 40);
         assertEquals(EmployeeSaveRecord.class, original.type());
         assertEquals(List.of(saved), success(original.saves()));
 
-        EmployeeAPI restored = new EmployeeAPI();
+        EmployeeAPI restored = new EmployeeAPI(passwordKey);
         assertEquals(ResultCode.SUCCESS, restored.load(saved));
         assertEquals(saved, savedEmployee(restored, 40));
         assertEquals(success(original.read(40)), success(restored.read(40)));
@@ -115,6 +122,24 @@ class EmployeePackageTest {
         assertEquals(ResultCode.SUCCESS,
                 restored.create(employee("other", "manager", "Lee", "Jisu", false)));
         assertEquals(41, success(restored.read(41)).id());
+
+        EmployeeAPI wrongKey = new EmployeeAPI(new byte[32]);
+        assertEquals(ResultCode.SUCCESS, wrongKey.load(saved));
+        assertEquals(ResultCode.AUTHENTICATION_FAILED, wrongKey.login("staff", "secret").code());
+    }
+
+    @Test
+    void legacyPasswordIsUpgradedAfterLogin() throws Exception {
+        EmployeeAPI api = new EmployeeAPI();
+        byte[] hash = MessageDigest.getInstance("SHA-256").digest("secret".getBytes(StandardCharsets.UTF_8));
+        String legacyPassword = java.util.HexFormat.of().formatHex(hash);
+        EmployeeSaveRecord saved = new EmployeeSaveRecord(legacyPassword, "staff", "Kim", "Mina", false, 7);
+
+        assertEquals(ResultCode.SUCCESS, api.load(saved));
+        assertEquals(ResultCode.AUTHENTICATION_FAILED, api.login("staff", "wrong").code());
+        assertEquals(ResultCode.SUCCESS, api.login("staff", "secret").code());
+        assertTrue(savedEmployee(api, 7).password().startsWith("pbkdf2-sha256-hmac$600000$"));
+        assertEquals(ResultCode.SUCCESS, api.login("staff", "secret").code());
     }
 
     @Test
@@ -128,7 +153,11 @@ class EmployeePackageTest {
         assertEquals(ResultCode.INVALID_REQUEST,
                 api.create(employee("secret", null, "Kim", "Mina", false)));
         assertEquals(ResultCode.INVALID_REQUEST,
+                api.create(employee(" ", "staff", "Kim", "Mina", false)));
+        assertEquals(ResultCode.INVALID_REQUEST,
                 api.load(new EmployeeSaveRecord(null, "staff", "Kim", "Mina", false, 7)));
+        assertEquals(ResultCode.INVALID_REQUEST,
+                api.load(new EmployeeSaveRecord("wrong", "staff", "Kim", "Mina", false, 7)));
         assertEquals(ResultCode.NOT_FOUND,
                 api.update(99, employee("secret", "staff", "Kim", "Mina", false)));
         assertEquals(ResultCode.NOT_FOUND, api.read(99).code());

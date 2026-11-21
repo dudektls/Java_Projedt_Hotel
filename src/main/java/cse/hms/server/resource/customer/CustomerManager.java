@@ -28,6 +28,10 @@ class CustomerManager {
     CustomerManager(int nextId) {
         this.nextId = nextId;
     }
+
+    int getNextId(){
+        return nextId;
+    }
     
     private CustomerRead makeCustomerRead(Customer customer){
         CustomerRead customerRead = new CustomerRead(customer.getLastName(), customer.getPhoneNumber(), customer.getAddress(), customer.getName(), customer.getId());

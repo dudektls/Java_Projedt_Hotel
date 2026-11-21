@@ -21,6 +21,14 @@ public class EmployeeAPI implements ResourceInterface<EmployeeCreateRecord, Empl
     public EmployeeAPI(int nextId){
         employeeManager = new EmployeeManager(nextId);
     }
+
+    public EmployeeAPI(byte[] passwordKey, int nextId){
+        employeeManager = new EmployeeManager(nextId, passwordKey);
+    }
+
+    public EmployeeAPI(byte[] passwordKey){
+        this(passwordKey, 0);
+    }
     
     public EmployeeAPI(){
         this(0);
@@ -65,5 +73,13 @@ public class EmployeeAPI implements ResourceInterface<EmployeeCreateRecord, Empl
     
     public Class<EmployeeSaveRecord> type(){
         return EmployeeSaveRecord.class;
+    }
+
+    public boolean hasKeyedPasswords(){
+        return employeeManager.hasKeyedPasswords();
+    }
+
+    public int getNextId(){
+        return employeeManager.getNextId();
     }
 }
