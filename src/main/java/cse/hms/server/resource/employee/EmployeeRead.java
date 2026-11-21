@@ -10,7 +10,8 @@ package cse.hms.server.resource.employee;
  */
 public record EmployeeRead(
     String loginId, 
+    String lastName,
     String name, 
-    boolean role,
+    boolean isManager,
     int id
 ) {}

@@ -11,7 +11,8 @@ package cse.hms.server.resource.employee;
 public record EmployeeSaveRecord(
     String password,
     String loginId, 
+    String lastName,
     String name, 
-    boolean role,
+    boolean isManager,
     int id
 ) {}

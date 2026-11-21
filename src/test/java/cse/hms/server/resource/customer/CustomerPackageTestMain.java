@@ -6,195 +6,133 @@
 package cse.hms.server.resource.customer;
 
 import cse.hms.server.ResultCode;
+import cse.hms.server.ResultRecord;
 import java.util.List;
-import java.util.Objects;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Test;
 
 /**
  *
  * @author namgyumo
  * @since 2026. 11. 9.
  */
-public final class CustomerPackageTestMain {
-    private static int passed;
-    private static int failed;
+class CustomerPackageTest {
 
-    private CustomerPackageTestMain() {}
-
-    public static void main(String[] args) {
-        run("고객 생성·조회 및 전화번호 중복",
-                CustomerPackageTestMain::createReadAndDuplicatePhone);
-        run("고객 수정·삭제 후 전화번호 재사용",
-                CustomerPackageTestMain::updateAndDeleteKeepPhoneIndexConsistent);
-        run("잘못된 입력과 없는 ID",
-                CustomerPackageTestMain::invalidRequestsAndMissingIds);
-        run("저장 데이터 복원",
-                CustomerPackageTestMain::savedCustomerCanBeRestored);
-        run("복원 시 전화번호 중복 거부",
-                CustomerPackageTestMain::loadingDuplicatePhoneIsRejected);
-        run("복원 시 ID 중복 거부",
-                CustomerPackageTestMain::loadingDuplicateIdIsRejected);
-        run("복원 후 다음 고객 ID 발급",
-                CustomerPackageTestMain::loadedIdAdvances);
-        run("saves와 type",
-                CustomerPackageTestMain::savesAndType);
-
-        System.out.printf("결과: 통과 %d, 실패 %d%n", passed, failed);
-        if (failed != 0) {
-            throw new AssertionError(failed + "개 테스트 실패");
-        }
-    }
-
-    private static void createReadAndDuplicatePhone() {
+    @Test
+    void createReadAndRejectDuplicatePhone() {
         CustomerAPI api = new CustomerAPI(10);
-        expect(ResultCode.SUCCESS,
-                api.create(create("Kim", "010-1111", "Busan", "Mina")));
-        expect(new CustomerRead("Kim", "010-1111", "Busan", "Mina", 10),
-                api.read(10));
-        expect(ResultCode.DUPLICATE,
-                api.create(create("Lee", "010-1111", "Seoul", "Jisu")));
-        expect(ResultCode.INVALID_REQUEST,
-                api.create(create("Lee", null, "Seoul", "Jisu")));
-        expect(null, api.read(11));
+        CustomerCreateRecord mina = customer("Kim", "010-1111", "Busan", "Mina");
+
+        assertEquals(ResultCode.SUCCESS, api.create(mina));
+        assertEquals(new CustomerRead("Kim", "010-1111", "Busan", "Mina", 10),
+                success(api.read(10)));
+        assertEquals(ResultCode.DUPLICATE,
+                api.create(customer("Lee", "010-1111", "Seoul", "Jisu")));
+        assertEquals(ResultCode.SUCCESS,
+                api.create(customer("Lee", "010-2222", "Seoul", "Jisu")));
+        assertEquals(11, success(api.read(11)).id());
     }
 
-    private static void updateAndDeleteKeepPhoneIndexConsistent() {
-        CustomerAPI api = new CustomerAPI(10);
-        expect(ResultCode.SUCCESS,
-                api.create(create("Kim", "010-1111", "Busan", "Mina")));
-        expect(ResultCode.SUCCESS,
-                api.create(create("Lee", "010-2222", "Seoul", "Jisu")));
+    @Test
+    void updateMaintainsSearchIndexesAndRejectsConflictsWithoutChangingData() {
+        CustomerAPI api = new CustomerAPI(5);
+        assertEquals(ResultCode.SUCCESS, api.create(customer("Kim", "010-1111", "Busan", "Mina")));
+        assertEquals(ResultCode.SUCCESS, api.create(customer("Lee", "010-2222", "Seoul", "Jisu")));
 
-        expect(ResultCode.DUPLICATE,
-                api.update(10, create("Kim", "010-2222", "Busan", "Mina")));
-        expect("010-1111", api.read(10).phoneNumber());
+        assertEquals(ResultCode.DUPLICATE,
+                api.update(5, customer("Park", "010-2222", "Daegu", "Mina")));
+        assertEquals("010-1111", success(api.read(5)).phoneNumber());
 
-        expect(ResultCode.SUCCESS,
-                api.update(10, create("Park", "010-3333", "Daegu", "Mina")));
-        expect("Park", api.read(10).lastName());
-
-        expect(ResultCode.SUCCESS,
-                api.create(create("Choi", "010-1111", "Incheon", "Ara")));
-        check(api.read(12) != null,
-                "이전 전화번호를 새 고객이 사용할 수 있어야 합니다");
-
-        expect(ResultCode.SUCCESS, api.delete(10));
-        expect(null, api.read(10));
-        expect(ResultCode.SUCCESS,
-                api.create(create("Han", "010-3333", "Daejeon", "Yuna")));
-        check(api.read(13) != null,
-                "삭제된 고객의 전화번호를 재사용할 수 있어야 합니다");
-        expect(ResultCode.NOT_FOUND, api.delete(10));
+        CustomerRead updated = new CustomerRead("Park", "010-3333", "Daegu", "Mina", 5);
+        assertEquals(ResultCode.SUCCESS,
+                api.update(5, customer("Park", "010-3333", "Daegu", "Mina")));
+        assertEquals(updated, success(api.read(5)));
+        assertEquals(ResultCode.NOT_FOUND, api.searchLastName("Kim").code());
+        assertEquals(List.of(updated), success(api.searchLastName("Park")));
+        assertEquals(ResultCode.NOT_FOUND, api.searchPhoneNumber("010-1111").code());
+        assertEquals(updated, success(api.searchPhoneNumber("010-3333")));
+        assertEquals(ResultCode.SUCCESS,
+                api.create(customer("Choi", "010-1111", "Incheon", "Ara")));
     }
 
-    private static void invalidRequestsAndMissingIds() {
+    @Test
+    void searchLastNameReturnsAllMatchesRegardlessOfMapOrder() {
         CustomerAPI api = new CustomerAPI();
-        expect(ResultCode.INVALID_REQUEST, api.create(null));
-        expect(ResultCode.INVALID_REQUEST, api.load(null));
-        expect(ResultCode.INVALID_REQUEST, api.update(99, null));
-        expect(ResultCode.INVALID_REQUEST,
-                api.create(create(null, "010-1111", "Busan", "Mina")));
-        expect(ResultCode.INVALID_REQUEST,
-                api.load(new CustomerRead("Kim", null, "Busan", "Mina", 5)));
-        expect(ResultCode.NOT_FOUND,
-                api.update(99, create("Kim", "010-1111", "Busan", "Mina")));
-        expect(ResultCode.NOT_FOUND, api.delete(99));
-        expect(null, api.read(99));
+        assertEquals(ResultCode.SUCCESS, api.create(customer("Kim", "010-1111", "Busan", "Mina")));
+        assertEquals(ResultCode.SUCCESS, api.create(customer("Kim", "010-2222", "Seoul", "Jisu")));
+
+        List<CustomerRead> matches = success(api.searchLastName("Kim"));
+        assertEquals(2, matches.size());
+        assertTrue(matches.contains(success(api.read(0))));
+        assertTrue(matches.contains(success(api.read(1))));
+        assertEquals(ResultCode.NOT_FOUND, api.searchLastName("Lee").code());
+        assertEquals(ResultCode.INVALID_REQUEST, api.searchPhoneNumber(null).code());
     }
 
-    private static void savedCustomerCanBeRestored() {
-        CustomerAPI original = new CustomerAPI(40);
-        expect(ResultCode.SUCCESS,
-                original.create(create("Kim", "010-1111", "Busan", "Jisu")));
-        CustomerRead saved = original.read(40);
-        check(original.saves().contains(saved),
-                "생성한 고객이 저장 목록에 있어야 합니다");
-
-        CustomerAPI restored = new CustomerAPI(41);
-        expect(ResultCode.SUCCESS, restored.load(saved));
-        expect(saved, restored.read(40));
-        expect(ResultCode.SUCCESS,
-                restored.create(create("Lee", "010-2222", "Seoul", "Ara")));
-        check(restored.read(41) != null,
-                "복원 후 새 고객 ID가 이어져야 합니다");
-    }
-
-    private static void loadingDuplicatePhoneIsRejected() {
-        CustomerAPI api = new CustomerAPI(20);
-        CustomerRead first =
-                new CustomerRead("Kim", "010-1111", "Busan", "Mina", 10);
-        expect(ResultCode.SUCCESS, api.load(first));
-        expect(ResultCode.DUPLICATE, api.load(
-                new CustomerRead("Lee", "010-1111", "Seoul", "Jisu", 11)));
-        expect(first, api.read(10));
-        expect(null, api.read(11));
-    }
-
-    private static void loadingDuplicateIdIsRejected() {
-        CustomerAPI api = new CustomerAPI(20);
-        CustomerRead first =
-                new CustomerRead("Kim", "010-1111", "Busan", "Mina", 10);
-        expect(ResultCode.SUCCESS, api.load(first));
-        expect(ResultCode.DUPLICATE, api.load(
-                new CustomerRead("Lee", "010-2222", "Seoul", "Jisu", 10)));
-        expect(first, api.read(10));
-    }
-
-    private static void loadedIdAdvances() {
-        CustomerAPI api = new CustomerAPI();
-        expect(ResultCode.SUCCESS, api.load(
-                new CustomerRead("Kim", "010-1111", "Busan", "Mina", 7)));
-        expect(ResultCode.SUCCESS,
-                api.create(create("Lee", "010-2222", "Seoul", "Ara")));
-        expect(8, api.read(8).id());
-    }
-
-    private static void savesAndType() {
+    @Test
+    void deleteClearsIndexesAndAllowsPhoneReuse() {
         CustomerAPI api = new CustomerAPI(3);
-        expect(CustomerRead.class, api.type());
-        check(api.saves().isEmpty(), "처음 저장 목록은 비어 있어야 합니다");
+        assertEquals(ResultCode.SUCCESS, api.create(customer("Kim", "010-1111", "Busan", "Mina")));
 
-        expect(ResultCode.SUCCESS,
-                api.create(create("Kim", "010-1111", "Busan", "Mina")));
-        CustomerRead created = api.read(3);
-        List<CustomerRead> saved = api.saves();
-        expect(1, saved.size());
-        check(saved.contains(created),
-                "생성한 고객이 저장 목록에 있어야 합니다");
-
-        expect(ResultCode.SUCCESS,
-                api.update(3, create("Park", "010-3333", "Daegu", "Mina")));
-        check(api.saves().contains(api.read(3)),
-                "수정한 고객이 저장 목록에 반영되어야 합니다");
-
-        expect(ResultCode.SUCCESS, api.delete(3));
-        check(api.saves().isEmpty(),
-                "삭제한 고객은 저장 목록에서 빠져야 합니다");
+        assertEquals(ResultCode.SUCCESS, api.delete(3));
+        assertEquals(ResultCode.NOT_FOUND, api.read(3).code());
+        assertEquals(ResultCode.NOT_FOUND, api.searchLastName("Kim").code());
+        assertEquals(ResultCode.NOT_FOUND, api.searchPhoneNumber("010-1111").code());
+        assertEquals(ResultCode.NOT_FOUND, api.delete(3));
+        assertEquals(ResultCode.SUCCESS, api.create(customer("Lee", "010-1111", "Seoul", "Jisu")));
+        assertEquals(4, success(api.read(4)).id());
     }
 
-    private static CustomerCreateRecord create(
+    @Test
+    void saveLoadAndNextId() {
+        CustomerAPI original = new CustomerAPI(40);
+        assertEquals(ResultCode.SUCCESS, original.create(customer("Kim", "010-1111", "Busan", "Mina")));
+        CustomerRead saved = success(original.read(40));
+        assertEquals(List.of(saved), success(original.saves()));
+        assertEquals(CustomerRead.class, original.type());
+
+        CustomerAPI restored = new CustomerAPI();
+        assertEquals(ResultCode.SUCCESS, restored.load(saved));
+        assertEquals(saved, success(restored.read(40)));
+        assertEquals(ResultCode.DUPLICATE,
+                restored.load(new CustomerRead("Lee", "010-2222", "Seoul", "Jisu", 40)));
+        assertEquals(ResultCode.DUPLICATE,
+                restored.load(new CustomerRead("Lee", "010-1111", "Seoul", "Jisu", 41)));
+        assertEquals(ResultCode.SUCCESS,
+                restored.create(customer("Lee", "010-2222", "Seoul", "Jisu")));
+        assertEquals(41, success(restored.read(41)).id());
+        assertEquals(2, success(restored.saves()).size());
+    }
+
+    @Test
+    void invalidInputAndUnknownIdsReturnCodes() {
+        CustomerAPI api = new CustomerAPI();
+        assertEquals(ResultCode.INVALID_REQUEST, api.create(null));
+        assertEquals(ResultCode.INVALID_REQUEST, api.load(null));
+        assertEquals(ResultCode.INVALID_REQUEST, api.update(99, null));
+        assertEquals(ResultCode.INVALID_REQUEST,
+                api.create(customer(null, "010-1111", "Busan", "Mina")));
+        assertEquals(ResultCode.INVALID_REQUEST,
+                api.create(customer("Kim", null, "Busan", "Mina")));
+        assertEquals(ResultCode.INVALID_REQUEST,
+                api.load(new CustomerRead("Kim", "010-1111", null, "Mina", 7)));
+        assertEquals(ResultCode.NOT_FOUND,
+                api.update(99, customer("Kim", "010-1111", "Busan", "Mina")));
+        assertEquals(ResultCode.NOT_FOUND, api.read(99).code());
+        assertNull(api.read(99).object());
+        assertEquals(ResultCode.NOT_FOUND, api.delete(99));
+        assertTrue(success(api.saves()).isEmpty());
+    }
+
+    private static CustomerCreateRecord customer(
             String lastName, String phoneNumber, String address, String name) {
         return new CustomerCreateRecord(lastName, phoneNumber, address, name);
     }
 
-    private static void run(String name, Runnable test) {
-        try {
-            test.run();
-            passed++;
-            System.out.println("PASS " + name);
-        } catch (Throwable error) {
-            failed++;
-            System.out.println("FAIL " + name + " : " + error);
-        }
-    }
-
-    private static void expect(Object expected, Object actual) {
-        check(Objects.equals(expected, actual),
-                "기대=" + expected + ", 실제=" + actual);
-    }
-
-    private static void check(boolean condition, String message) {
-        if (!condition) {
-            throw new AssertionError(message);
-        }
+    private static <T> T success(ResultRecord<T> result) {
+        assertEquals(ResultCode.SUCCESS, result.code());
+        return result.object();
     }
 }

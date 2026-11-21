@@ -14,17 +14,19 @@ class Employee {
     
     private final String password;
     private final String loginId;
+    private final String lastName;
     private final String name;
     private final int id;
-    private final boolean role; 
-    //false: STAFF, true: MANAGER
+    /** false: STAFF, tue: MANAGER*/
+    private final boolean isManager; 
 
-    Employee(String password, String loginId, String name, int id, boolean role) {
+    Employee(String password, String loginId, String lastName, String name, int id, boolean role) {
         this.password = password;
         this.loginId = loginId;
+        this.lastName = lastName;
         this.name = name;
         this.id = id;
-        this.role = role;
+        this.isManager = role;
     }
 
     String getPassword() {
@@ -33,6 +35,10 @@ class Employee {
 
     String getLoginId() {
         return loginId;
+    }
+    
+    String getLastName(){
+        return lastName;
     }
 
     String getName() {
@@ -44,7 +50,7 @@ class Employee {
     }
 
     boolean isRole() {
-        return role;
+        return isManager;
     }
 
 }

@@ -20,20 +20,26 @@ class Reservation {
     private final int employeeId;
     private final int roomId;
     private final int guestsNumber;
+    private final String creditNumber;
     private final BigDecimal price;
     private final ReservationStatus reservationStatus;
     private final PaymentStatus paymentStatus;
     private final LocalDateTime createdAt;
     private final LocalDateTime modifiedAt;
+    private final LocalDateTime expectedCheckIn;
+    private final LocalDateTime expectedCheckOut;
     private final LocalDateTime checkIn;
     private final LocalDateTime checkOut;
 
-    Reservation(int reservationId, int customerId, int employeeId, int roomId, int guestsNumber, BigDecimal price, ReservationStatus reservationStatus, PaymentStatus paymentStatus, LocalDateTime createdAt, LocalDateTime modifiedAt, LocalDateTime checkIn, LocalDateTime checkOut) {
+    Reservation(LocalDateTime expectedCheckIn, LocalDateTime expectedCheckOut, int reservationId, int customerId, int employeeId, int roomId, int guestsNumber, String creditNumber, BigDecimal price, ReservationStatus reservationStatus, PaymentStatus paymentStatus, LocalDateTime createdAt, LocalDateTime modifiedAt, LocalDateTime checkIn, LocalDateTime checkOut) {
+        this.expectedCheckIn = expectedCheckIn;
+        this.expectedCheckOut = expectedCheckOut;
         this.reservationId = reservationId;
         this.customerId = customerId;
         this.employeeId = employeeId;
         this.roomId = roomId;
         this.guestsNumber = guestsNumber;
+        this.creditNumber = creditNumber;
         this.price = price;
         this.reservationStatus = reservationStatus;
         this.paymentStatus = paymentStatus;
@@ -42,13 +48,16 @@ class Reservation {
         this.checkIn = checkIn;
         this.checkOut = checkOut;
     }
-
-    Reservation(int reservationId, int customerId, int employeeId, int roomId, int guestsNumber, BigDecimal price, ReservationStatus reservationStatus, PaymentStatus paymentStatus, LocalDateTime checkIn, LocalDateTime checkOut) {
+    
+    Reservation(LocalDateTime expectedCheckIn, LocalDateTime expectedCheckOut, int reservationId, int customerId, int employeeId, int roomId, int guestsNumber, String creditNumber, BigDecimal price, ReservationStatus reservationStatus, PaymentStatus paymentStatus, LocalDateTime checkIn, LocalDateTime checkOut) {
+        this.expectedCheckIn = expectedCheckIn;
+        this.expectedCheckOut = expectedCheckOut;
         this.reservationId = reservationId;
         this.customerId = customerId;
         this.employeeId = employeeId;
         this.roomId = roomId;
         this.guestsNumber = guestsNumber;
+        this.creditNumber = creditNumber;
         this.price = price;
         this.reservationStatus = reservationStatus;
         this.paymentStatus = paymentStatus;
@@ -58,12 +67,15 @@ class Reservation {
         this.modifiedAt = this.createdAt;
     }
 
-    Reservation(int reservationId, int customerId, int employeeId, int roomId, int guestsNumber, BigDecimal price, ReservationStatus reservationStatus, PaymentStatus paymentStatus, LocalDateTime createdAt, LocalDateTime checkIn, LocalDateTime checkOut) {
+    Reservation(LocalDateTime expectedCheckIn, LocalDateTime expectedCheckOut, int reservationId, int customerId, int employeeId, int roomId, int guestsNumber, String creditNumber, BigDecimal price, ReservationStatus reservationStatus, PaymentStatus paymentStatus, LocalDateTime createdAt, LocalDateTime checkIn, LocalDateTime checkOut) {
+        this.expectedCheckIn = expectedCheckIn;
+        this.expectedCheckOut = expectedCheckOut;
         this.reservationId = reservationId;
         this.customerId = customerId;
         this.employeeId = employeeId;
         this.roomId = roomId;
         this.guestsNumber = guestsNumber;
+        this.creditNumber = creditNumber;
         this.price = price;
         this.reservationStatus = reservationStatus;
         this.paymentStatus = paymentStatus;
@@ -91,6 +103,10 @@ class Reservation {
 
     int getGuestsNumber() {
         return guestsNumber;
+    }
+    
+    String getCreditNumber(){
+        return creditNumber;
     }
 
     BigDecimal getPrice() {
@@ -121,4 +137,11 @@ class Reservation {
         return checkOut;
     }
        
+    LocalDateTime getExpectedCheckIn(){
+        return expectedCheckIn;
+    }
+    
+    LocalDateTime getExpectedCheckOut(){
+        return expectedCheckOut;
+    }
 }

@@ -6,8 +6,8 @@
 package cse.hms.server.resource.customer;
 
 import cse.hms.server.ResultCode;
+import cse.hms.server.ResultRecord;
 import cse.hms.server.resource.ResourceInterface;
-import cse.hms.server.resource.employee.EmployeeAPI;
 import java.util.List;
 
 /**
@@ -51,20 +51,28 @@ public class CustomerAPI implements ResourceInterface <CustomerCreateRecord, Cus
         return customerManager.DeleteCustomer(id);
     }
     
-    public CustomerRead read(int id){
+    public ResultRecord<CustomerRead> read(int id){
         return customerManager.readCustomer(id);
     }
     
-    public List<CustomerRead> saves(){
+    public ResultRecord<List<CustomerRead>> saves(){
         return customerManager.saveCustomer();
     }
     
     public Class<CustomerRead> type(){
         return CustomerRead.class;
     }
+
+    public int getNextId(){
+        return customerManager.getNextId();
+    }
     
-    public List<CustomerRead> search(String lastName){
+    public ResultRecord<List<CustomerRead>> searchLastName(String lastName){
         return customerManager.searchLastName(lastName);
+    }
+    
+    public ResultRecord<CustomerRead> searchPhoneNumber(String phoenNumber){
+        return customerManager.searchPhoneNumber(phoenNumber);
     }
 }
 

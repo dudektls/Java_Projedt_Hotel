@@ -6,6 +6,7 @@
 package cse.hms.server.resource.customer;
 
 import cse.hms.server.ResultCode;
+import cse.hms.server.ResultRecord;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -26,6 +27,10 @@ class CustomerManager {
 
     CustomerManager(int nextId) {
         this.nextId = nextId;
+    }
+
+    int getNextId(){
+        return nextId;
     }
     
     private CustomerRead makeCustomerRead(Customer customer){
@@ -92,13 +97,15 @@ class CustomerManager {
         return ResultCode.SUCCESS;
     }
     
-    CustomerRead readCustomer(int id){
+    ResultRecord<CustomerRead> readCustomer(int id){
         Customer customer = hashMap.getCustomer(id);
         if(customer == null){
-            return null;
+            ResultRecord result = new ResultRecord(ResultCode.NOT_FOUND);
+            return result;
         }
         CustomerRead readCustomer = new CustomerRead(customer.getLastName(), customer.getPhoneNumber(), customer.getAddress(), customer.getName(), customer.getId());
-        return readCustomer;
+        ResultRecord result = new ResultRecord(readCustomer);
+        return result;
     }
     
     ResultCode loadCustomer(String lastName, String phoneNumber, String address, String name, int id){
@@ -118,20 +125,22 @@ class CustomerManager {
         return ResultCode.SUCCESS;
     }
     
-    List<CustomerRead> saveCustomer(){
+    ResultRecord<List<CustomerRead>> saveCustomer(){
         List<CustomerRead> customers = new ArrayList<>();
         for(Customer customer : hashMap.getCustomerList()){
             CustomerRead customerSave = makeCustomerRead(customer);
             customers.add(customerSave);
         }
-        return customers;
+        ResultRecord result = new ResultRecord(customers);
+        return result;
     }
     
-    List<CustomerRead> searchLastName(String lastName){
+    ResultRecord<List<CustomerRead>> searchLastName(String lastName){
         List<CustomerRead> customers = new ArrayList<>();
         Set<Integer> ids = lastNameToId.get(lastName);
         if(ids == null){
-            return null;
+            ResultRecord result = new ResultRecord(ResultCode.NOT_FOUND);
+            return result;
         }
         for(int id : ids){
             Customer customer = hashMap.getCustomer(id);
@@ -144,6 +153,26 @@ class CustomerManager {
             }
             customers.add(customerRead);
         }
-        return customers;
+        ResultRecord result = new ResultRecord(customers);
+        return result;
+    }
+    
+    ResultRecord<CustomerRead> searchPhoneNumber(String phoneNumber){
+        if(phoneNumber == null){
+            ResultRecord result = new ResultRecord(ResultCode.INVALID_REQUEST);
+            return result;
+        }
+        if(!(phoneNumberToId.containsKey(phoneNumber))){
+            ResultRecord result = new ResultRecord(ResultCode.NOT_FOUND);
+            return result;
+        }
+        Customer customer = hashMap.getCustomer(phoneNumberToId.get(phoneNumber));
+        if(customer == null){
+            ResultRecord result = new ResultRecord(ResultCode.NOT_FOUND);
+            return result;
+        }
+        CustomerRead customerRead = makeCustomerRead(customer);
+        ResultRecord result = new ResultRecord(customerRead);
+        return result;
     }
 }
