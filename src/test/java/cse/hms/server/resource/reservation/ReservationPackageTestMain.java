@@ -122,6 +122,37 @@ class ReservationPackageTest {
     }
 
     @Test
+    void loadedReservationCanBeSearchedByTime() {
+        ReservationAPI api = new ReservationAPI();
+        ReservationRead stored = saved(7, 1, 2, 101, ReservationStatus.RESERVED, IN, OUT);
+
+        assertEquals(ResultCode.SUCCESS, api.load(stored));
+        assertEquals(List.of(stored), success(api.searchByCheckIn(IN)));
+        assertEquals(List.of(stored), success(api.searchByCheckOut(OUT)));
+    }
+
+    @Test
+    void updateReplacesOldSearchIndexes() {
+        ReservationAPI api = new ReservationAPI();
+        assertEquals(ResultCode.SUCCESS, api.create(create(1, 2, 101, IN, OUT)));
+        LocalDateTime newIn = IN.plusDays(3);
+        LocalDateTime newOut = OUT.plusDays(3);
+
+        assertEquals(ResultCode.SUCCESS, api.update(0, create(3, 4, 202, newIn, newOut)));
+        ReservationRead updated = success(api.read(0));
+        assertEquals(ResultCode.NOT_FOUND, api.searchByRoomId(101).code());
+        assertEquals(ResultCode.NOT_FOUND, api.searchByCustomerId(1).code());
+        assertEquals(ResultCode.NOT_FOUND, api.searchByEmployeeId(2).code());
+        assertEquals(ResultCode.NOT_FOUND, api.searchByCheckIn(IN).code());
+        assertEquals(ResultCode.NOT_FOUND, api.searchByCheckOut(OUT).code());
+        assertEquals(List.of(updated), success(api.searchByRoomId(202)));
+        assertEquals(List.of(updated), success(api.searchByCustomerId(3)));
+        assertEquals(List.of(updated), success(api.searchByEmployeeId(4)));
+        assertEquals(List.of(updated), success(api.searchByCheckIn(newIn)));
+        assertEquals(List.of(updated), success(api.searchByCheckOut(newOut)));
+    }
+
+    @Test
     void invalidInputsAndMissingIdsReturnCodes() {
         ReservationAPI api = new ReservationAPI();
         assertEquals(ResultCode.INVALID_REQUEST, api.create(null));
@@ -137,6 +168,8 @@ class ReservationPackageTest {
         assertEquals(ResultCode.NOT_FOUND, api.update(99, create(1, 2, 101, IN, OUT)));
         assertEquals(ResultCode.NOT_FOUND, api.delete(99));
         assertEquals(ResultCode.NOT_FOUND, api.read(99).code());
+        assertEquals(ResultCode.INVALID_REQUEST, api.searchByCheckIn(null).code());
+        assertEquals(ResultCode.INVALID_REQUEST, api.searchByCheckOut(null).code());
     }
 
     @Test

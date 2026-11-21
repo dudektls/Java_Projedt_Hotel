@@ -35,6 +35,10 @@ class ReservationManager {
         this.nextReservationId = nextReservationId;
     }
 
+    int getNextId(){
+        return nextReservationId;
+    }
+
     private ResultCode isInvalidRange(BigDecimal price, int guestNumber, LocalDateTime checkIn, LocalDateTime checkOut) {
         if (price == null || checkIn == null || checkOut == null) {
             return ResultCode.INVALID_REQUEST;
@@ -111,16 +115,16 @@ class ReservationManager {
         if (reservationMap.isCrashedReservation(reservation, oldReservation)) {
             return ResultCode.CONFLICT;
         }
-        deleteHashMap(roomId, reservationId, roomIdToId);
-        deleteHashMap(customerId, reservationId, customerIdToId);
-        deleteHashMap(employeeId, reservationId, employeeIdToId);
-        deleteTreeMap(checkIn, reservationId, checkInToId);
-        deleteTreeMap(checkOut, reservationId, checkOutToId);
+        deleteHashMap(oldReservation.getRoomId(), reservationId, roomIdToId);
+        deleteHashMap(oldReservation.getCustomerId(), reservationId, customerIdToId);
+        deleteHashMap(oldReservation.getEmployeeId(), reservationId, employeeIdToId);
+        deleteTreeMap(oldReservation.getCheckIn(), reservationId, checkInToId);
+        deleteTreeMap(oldReservation.getCheckOut(), reservationId, checkOutToId);
         roomIdToId.computeIfAbsent(roomId, key -> new HashSet<>()).add(reservationId);
         customerIdToId.computeIfAbsent(customerId, key -> new HashSet<>()).add(reservationId);
         employeeIdToId.computeIfAbsent(employeeId, key -> new HashSet<>()).add(reservationId);
-        checkInToId.computeIfAbsent(checkIn, key -> new HashSet<>()).add(nextReservationId);
-        checkOutToId.computeIfAbsent(checkOut, key -> new HashSet<>()).add(nextReservationId);
+        checkInToId.computeIfAbsent(checkIn, key -> new HashSet<>()).add(reservationId);
+        checkOutToId.computeIfAbsent(checkOut, key -> new HashSet<>()).add(reservationId);
         reservationMap.putReservation(reservationId, reservation);
         return ResultCode.SUCCESS;
     }
@@ -142,8 +146,8 @@ class ReservationManager {
         roomIdToId.computeIfAbsent(roomId, key -> new HashSet<>()).add(reservationId);
         customerIdToId.computeIfAbsent(customerId, key -> new HashSet<>()).add(reservationId);
         employeeIdToId.computeIfAbsent(employeeId, key -> new HashSet<>()).add(reservationId);
-        checkInToId.computeIfAbsent(checkIn, key -> new HashSet<>()).add(nextReservationId);
-        checkOutToId.computeIfAbsent(checkOut, key -> new HashSet<>()).add(nextReservationId);
+        checkInToId.computeIfAbsent(checkIn, key -> new HashSet<>()).add(reservationId);
+        checkOutToId.computeIfAbsent(checkOut, key -> new HashSet<>()).add(reservationId);
         reservationMap.putReservation(reservationId, reservation);
         return ResultCode.SUCCESS;
     }
@@ -187,7 +191,7 @@ class ReservationManager {
         List<ReservationRead> reservations = new ArrayList<>();
         Set<Integer> ids = target.get(key);
         if(ids == null){
-            ResultRecord result = new ResultRecord(ResultCode.NOT_FOUND);
+            return new ResultRecord(ResultCode.NOT_FOUND);
         }
         for(int id : ids){
             Reservation reservation = reservationMap.getReservation(id);
@@ -202,10 +206,13 @@ class ReservationManager {
     }
     
     private ResultRecord<List<ReservationRead>> searchToTreeMap(LocalDateTime key, Map<LocalDateTime, Set<Integer>> target){
+        if(key == null){
+            return new ResultRecord(ResultCode.INVALID_REQUEST);
+        }
         List<ReservationRead> reservations = new ArrayList<>();
         Set<Integer> ids = target.get(key);
         if(ids == null){
-            ResultRecord result = new ResultRecord(ResultCode.NOT_FOUND);
+            return new ResultRecord(ResultCode.NOT_FOUND);
         }
         for(int id : ids){
             Reservation reservation = reservationMap.getReservation(id);

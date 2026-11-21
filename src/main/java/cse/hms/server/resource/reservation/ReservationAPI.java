@@ -64,6 +64,10 @@ public class ReservationAPI implements ResourceInterface<ReservationCreateRecord
         return ReservationRead.class;
     }
 
+    public int getNextId() {
+        return reservationManager.getNextId();
+    }
+
     public ResultRecord<List<ReservationRead>> searchByRoomId(int roomId) {
         return reservationManager.searchByRoomId(roomId);
     }
