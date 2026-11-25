@@ -27,16 +27,10 @@ public class RoomAPI implements ResourceInterface<RoomCreateRecord, RoomRead, Ro
     }
 
     public ResultCode create(RoomCreateRecord room){
-        if(room == null){
-            return ResultCode.INVALID_REQUEST;
-        }
         return roomManager.createRoom(room);
     }
 
     public ResultCode load(RoomRead room){
-        if(room == null){
-            return ResultCode.INVALID_REQUEST;
-        }
         return roomManager.loadRoom(room);
     }
 
@@ -45,9 +39,6 @@ public class RoomAPI implements ResourceInterface<RoomCreateRecord, RoomRead, Ro
     }
 
     public ResultCode update(int id, RoomCreateRecord room){
-        if(room == null){
-            return ResultCode.INVALID_REQUEST;
-        }
         return roomManager.updateRoom(id, room);
     }
 
@@ -72,7 +63,7 @@ public class RoomAPI implements ResourceInterface<RoomCreateRecord, RoomRead, Ro
     }
 
     public Class<RoomRead> type(){
-        return RoomRead.class;
+        return roomManager.type();
     }
 
     public int getNextId(){

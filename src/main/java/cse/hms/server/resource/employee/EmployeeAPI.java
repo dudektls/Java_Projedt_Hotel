@@ -35,24 +35,15 @@ public class EmployeeAPI implements ResourceInterface<EmployeeCreateRecord, Empl
     }
         
     public ResultCode create(EmployeeCreateRecord employee){
-        if(employee == null){
-            return ResultCode.INVALID_REQUEST;
-        }
-        return employeeManager.createEmployee(employee.lowPassword(), employee.loginId(), employee.lastName(), employee.name(), employee.role());
+        return employeeManager.create(employee);
     }
     
     public ResultCode load(EmployeeSaveRecord employee){
-        if(employee == null){
-            return ResultCode.INVALID_REQUEST;
-        }
-        return employeeManager.loadEmployee(employee.password(), employee.loginId(), employee.lastName(), employee.name(), employee.id(), employee.isManager());
+        return employeeManager.load(employee);
     }
     
     public ResultCode update(int id, EmployeeCreateRecord employee){
-        if(employee == null){
-            return ResultCode.INVALID_REQUEST;
-        }
-        return employeeManager.updateEmployee(employee.lowPassword(), employee.loginId(), employee.lastName(), employee.name(), id, employee.role());
+        return employeeManager.update(id, employee);
     }
     
     public ResultCode delete(int id){
@@ -72,7 +63,7 @@ public class EmployeeAPI implements ResourceInterface<EmployeeCreateRecord, Empl
     }
     
     public Class<EmployeeSaveRecord> type(){
-        return EmployeeSaveRecord.class;
+        return employeeManager.type();
     }
 
     public boolean hasKeyedPasswords(){

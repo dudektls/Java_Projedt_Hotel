@@ -20,15 +20,15 @@ public class PolicyAPI {
     }
     
     public ResultCode update(PolicyRead policy){
-        return policyManager.updatePolicy(policy.autoCancelTime(), policy.lateCheckOutTime(), policy.guaranteedPaymentTime(), policy.lateCheckOutExtraNights());
+        return policyManager.update(policy);
     }
     
     public ResultCode load(PolicyRead policy){
-        return policyManager.loadPolicy(policy.autoCancelTime(), policy.lateCheckOutTime(), policy.guaranteedPaymentTime(), policy.lateCheckOutExtraNights(), policy.modifiedAt());
+        return policyManager.load(policy);
     }
     
     public Class<PolicyRead> type(){
-        return PolicyRead.class;
+        return policyManager.type();
     }
 }
     

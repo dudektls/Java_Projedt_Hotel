@@ -27,16 +27,10 @@ public class BillsAPI implements ResourceInterface<BillCreateRecord, BillRead, B
     }
 
     public ResultCode create(BillCreateRecord bill){
-        if(bill == null){
-            return ResultCode.INVALID_REQUEST;
-        }
         return billsManager.create(bill);
     }
 
     public ResultCode load(BillRead bill){
-        if(bill == null){
-            return ResultCode.INVALID_REQUEST;
-        }
         return billsManager.load(bill);
     }
 
@@ -45,9 +39,6 @@ public class BillsAPI implements ResourceInterface<BillCreateRecord, BillRead, B
     }
 
     public ResultCode update(int id, BillCreateRecord bill){
-        if(bill == null){
-            return ResultCode.INVALID_REQUEST;
-        }
         return billsManager.update(id, bill);
     }
 

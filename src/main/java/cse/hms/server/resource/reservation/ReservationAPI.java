@@ -28,24 +28,15 @@ public class ReservationAPI implements ResourceInterface<ReservationCreateRecord
     }
 
     public ResultCode create(ReservationCreateRecord reservation) {
-        if (reservation == null) {
-            return ResultCode.INVALID_REQUEST;
-        }
-        return reservationManager.createReservation(reservation.customerId(), reservation.employeeId(), reservation.roomId(), reservation.guestsNumber(), reservation.creditNumber(), reservation.price(), reservation.reservationStatus(), reservation.paymentStatus(), reservation.checkIn(), reservation.checkOut(), reservation.expectedCheckIn(), reservation.expectedCheckOut());
+        return reservationManager.create(reservation);
     }
 
     public ResultCode update(int reservationId, ReservationCreateRecord reservation) {
-        if (reservation == null) {
-            return ResultCode.INVALID_REQUEST;
-        }
-        return reservationManager.updateReservation(reservationId, reservation.customerId(), reservation.employeeId(), reservation.roomId(), reservation.guestsNumber(), reservation.creditNumber(), reservation.price(), reservation.reservationStatus(), reservation.paymentStatus(), reservation.checkIn(), reservation.checkOut(), reservation.expectedCheckIn(), reservation.expectedCheckOut());
+        return reservationManager.update(reservationId, reservation);
     }
 
     public ResultCode load(ReservationRead reservation) {
-        if (reservation == null) {
-            return ResultCode.INVALID_REQUEST;
-        }
-        return reservationManager.loadReservation(reservation.reservationId(), reservation.customerId(), reservation.employeeId(), reservation.roomId(), reservation.guestsNumber(), reservation.creditNumber(), reservation.price(), reservation.reservationStatus(), reservation.paymentStatus(), reservation.createdAt(), reservation.modifiedAt(), reservation.checkIn(), reservation.checkOut(), reservation.expectedCheckIn(), reservation.expectedCheckOut());
+        return reservationManager.load(reservation);
     }
 
     public ResultCode delete(int reservationId) {
@@ -61,7 +52,7 @@ public class ReservationAPI implements ResourceInterface<ReservationCreateRecord
     }
 
     public Class<ReservationRead> type() {
-        return ReservationRead.class;
+        return reservationManager.type();
     }
 
     public int getNextId() {

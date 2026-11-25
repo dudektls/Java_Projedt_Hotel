@@ -33,16 +33,10 @@ public class FoodAPI implements ResourceInterface<FoodCreateRecord, FoodRead, Fo
     }
 
     public ResultCode create(FoodCreateRecord food){
-        if(food == null){
-            return ResultCode.INVALID_REQUEST;
-        }
         return foodManager.create(food);
     }
 
     public ResultCode load(FoodRead food){
-        if(food == null){
-            return ResultCode.INVALID_REQUEST;
-        }
         return foodManager.load(food);
     }
 
@@ -51,9 +45,6 @@ public class FoodAPI implements ResourceInterface<FoodCreateRecord, FoodRead, Fo
     }
 
     public ResultCode update(int id, FoodCreateRecord food){
-        if(food == null){
-            return ResultCode.INVALID_REQUEST;
-        }
         return foodManager.update(id, food);
     }
 
@@ -82,16 +73,10 @@ public class FoodAPI implements ResourceInterface<FoodCreateRecord, FoodRead, Fo
     }
 
     public ResultCode createOrder(OrderCreateRecord order){
-        if(order == null){
-            return ResultCode.INVALID_REQUEST;
-        }
         return orderManager.createOrder(order);
     }
 
     public ResultCode loadOrder(OrderRead order){
-        if(order == null){
-            return ResultCode.INVALID_REQUEST;
-        }
         return orderManager.loadOrder(order);
     }
 
@@ -100,9 +85,6 @@ public class FoodAPI implements ResourceInterface<FoodCreateRecord, FoodRead, Fo
     }
 
     public ResultCode updateOrder(int id, OrderCreateRecord order){
-        if(order == null){
-            return ResultCode.INVALID_REQUEST;
-        }
         return orderManager.updateOrder(id, order);
     }
 
