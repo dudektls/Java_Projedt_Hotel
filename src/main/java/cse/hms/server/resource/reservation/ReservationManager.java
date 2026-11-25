@@ -79,6 +79,44 @@ class ReservationManager {
         }
     }
 
+    ResultCode create(ReservationCreateRecord reservation) {
+        if (reservation == null) {
+            return ResultCode.INVALID_REQUEST;
+        }
+        return createReservation(reservation.customerId(), reservation.employeeId(),
+                reservation.roomId(), reservation.guestsNumber(), reservation.creditNumber(),
+                reservation.price(), reservation.reservationStatus(), reservation.paymentStatus(),
+                reservation.checkIn(), reservation.checkOut(), reservation.expectedCheckIn(),
+                reservation.expectedCheckOut());
+    }
+
+    ResultCode update(int id, ReservationCreateRecord reservation) {
+        if (reservation == null) {
+            return ResultCode.INVALID_REQUEST;
+        }
+        return updateReservation(id, reservation.customerId(), reservation.employeeId(),
+                reservation.roomId(), reservation.guestsNumber(), reservation.creditNumber(),
+                reservation.price(), reservation.reservationStatus(), reservation.paymentStatus(),
+                reservation.checkIn(), reservation.checkOut(), reservation.expectedCheckIn(),
+                reservation.expectedCheckOut());
+    }
+
+    ResultCode load(ReservationRead reservation) {
+        if (reservation == null) {
+            return ResultCode.INVALID_REQUEST;
+        }
+        return loadReservation(reservation.reservationId(), reservation.customerId(),
+                reservation.employeeId(), reservation.roomId(), reservation.guestsNumber(),
+                reservation.creditNumber(), reservation.price(), reservation.reservationStatus(),
+                reservation.paymentStatus(), reservation.createdAt(), reservation.modifiedAt(),
+                reservation.checkIn(), reservation.checkOut(), reservation.expectedCheckIn(),
+                reservation.expectedCheckOut());
+    }
+
+    Class<ReservationRead> type() {
+        return ReservationRead.class;
+    }
+
     ResultCode createReservation(int customerId, int employeeId, int roomId, int guestsNumber, String creditNumber, BigDecimal price, ReservationStatus reservationStatus, PaymentStatus paymentStatus, LocalDateTime checkIn, LocalDateTime checkOut, LocalDateTime expectedCheckIn, LocalDateTime expectedCheckOut) {
         if (ResultCode.SUCCESS != isInvalidRange(price, guestsNumber, checkIn, checkOut)) {
             return isInvalidRange(price, guestsNumber, checkIn, checkOut);

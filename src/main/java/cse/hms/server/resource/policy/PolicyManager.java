@@ -22,6 +22,27 @@ public class PolicyManager {
         PolicyRead readPolicy = new PolicyRead(policy.getAutoCancelTime(), policy.getLateCheckoutTime(), policy.getGuaranteedPaymentTime(), policy.getLateCheckoutExtraNights(), policy.getModifiedAt());
         return readPolicy;
     }
+
+    ResultCode update(PolicyRead policy){
+        if(policy == null){
+            return ResultCode.INVALID_REQUEST;
+        }
+        return updatePolicy(policy.autoCancelTime(), policy.lateCheckOutTime(),
+                policy.guaranteedPaymentTime(), policy.lateCheckOutExtraNights());
+    }
+
+    ResultCode load(PolicyRead policy){
+        if(policy == null){
+            return ResultCode.INVALID_REQUEST;
+        }
+        return loadPolicy(policy.autoCancelTime(), policy.lateCheckOutTime(),
+                policy.guaranteedPaymentTime(), policy.lateCheckOutExtraNights(),
+                policy.modifiedAt());
+    }
+
+    Class<PolicyRead> type(){
+        return PolicyRead.class;
+    }
     
     ResultCode updatePolicy(LocalTime autoCancelTime, LocalTime lateCheckOutTime, LocalTime guaranteedPaymentTime, int lateCheckOutExtraNights){
         if(lateCheckOutExtraNights <0){

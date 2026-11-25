@@ -38,6 +38,34 @@ class CustomerManager {
         return customerRead;
     }
     
+    ResultCode create(CustomerCreateRecord customer) {
+        if (customer == null) {
+            return ResultCode.INVALID_REQUEST;
+        }
+        return createCustomer(customer.lastName(), customer.phoneNumber(),
+                customer.address(), customer.name());
+    }
+
+    ResultCode load(CustomerRead customer) {
+        if (customer == null) {
+            return ResultCode.INVALID_REQUEST;
+        }
+        return loadCustomer(customer.lastName(), customer.phoneNumber(),
+                customer.address(), customer.name(), customer.id());
+    }
+
+    ResultCode update(int id, CustomerCreateRecord customer) {
+        if (customer == null) {
+            return ResultCode.INVALID_REQUEST;
+        }
+        return updateCustomer(customer.lastName(), customer.phoneNumber(),
+                customer.address(), customer.name(), id);
+    }
+
+    Class<CustomerRead> type() {
+        return CustomerRead.class;
+    }
+
     ResultCode createCustomer(String lastName, String phoneNumber, String address, String name){
         if(lastName == null || phoneNumber == null || address == null || name == null){
             return ResultCode.INVALID_REQUEST;

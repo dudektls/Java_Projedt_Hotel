@@ -22,6 +22,9 @@ class RoomManager {
     }
 
     private ResultCode validate(RoomCreateRecord room){
+        if(room == null){
+            return ResultCode.INVALID_REQUEST;
+        }
         if(room.defaultRate() == null || room.rate() == null){
             return ResultCode.INVALID_REQUEST;
         }
@@ -69,6 +72,9 @@ class RoomManager {
     }
 
     ResultCode loadRoom(RoomRead room){
+        if(room == null){
+            return ResultCode.INVALID_REQUEST;
+        }
         RoomCreateRecord values = new RoomCreateRecord(room.roomNumber(), room.defaultRate(),
                 room.rate(), room.rateChangeReason(), room.occupied());
         ResultCode result = validate(values);
@@ -160,6 +166,10 @@ class RoomManager {
             result.add(makeRoomRead(room));
         }
         return new ResultRecord<>(result);
+    }
+
+    Class<RoomRead> type(){
+        return RoomRead.class;
     }
 }
 

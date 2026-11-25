@@ -155,6 +155,34 @@ class EmployeeManager {
         return matches;
     }
 
+    ResultCode create(EmployeeCreateRecord employee) {
+        if (employee == null) {
+            return ResultCode.INVALID_REQUEST;
+        }
+        return createEmployee(employee.lowPassword(), employee.loginId(),
+                employee.lastName(), employee.name(), employee.role());
+    }
+
+    ResultCode load(EmployeeSaveRecord employee) {
+        if (employee == null) {
+            return ResultCode.INVALID_REQUEST;
+        }
+        return loadEmployee(employee.password(), employee.loginId(), employee.lastName(),
+                employee.name(), employee.id(), employee.isManager());
+    }
+
+    ResultCode update(int id, EmployeeCreateRecord employee) {
+        if (employee == null) {
+            return ResultCode.INVALID_REQUEST;
+        }
+        return updateEmployee(employee.lowPassword(), employee.loginId(),
+                employee.lastName(), employee.name(), id, employee.role());
+    }
+
+    Class<EmployeeSaveRecord> type() {
+        return EmployeeSaveRecord.class;
+    }
+
     ResultCode createEmployee(String lowPassword, String loginId, String lastName, String name, boolean role) {
         if (lowPassword == null || lowPassword.isBlank() || loginId == null || name == null) {
             return ResultCode.INVALID_REQUEST;

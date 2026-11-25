@@ -27,24 +27,15 @@ public class CustomerAPI implements ResourceInterface <CustomerCreateRecord, Cus
     }
     
     public ResultCode create(CustomerCreateRecord customer){
-        if(customer == null){
-            return ResultCode.INVALID_REQUEST;
-        }
-        return customerManager.createCustomer(customer.lastName(), customer.phoneNumber(), customer.address(), customer.name());
+        return customerManager.create(customer);
     }
     
     public ResultCode load(CustomerRead customer){
-        if(customer == null){
-            return ResultCode.INVALID_REQUEST;
-        }
-        return customerManager.loadCustomer(customer.lastName(), customer.phoneNumber(), customer.address(), customer.name(), customer.id());
+        return customerManager.load(customer);
     }
     
     public ResultCode update(int id, CustomerCreateRecord customer){
-        if(customer == null){
-            return ResultCode.INVALID_REQUEST;
-        }
-        return customerManager.updateCustomer(customer.lastName(), customer.phoneNumber(), customer.address(), customer.name(), id);
+        return customerManager.update(id, customer);
     }
     
     public ResultCode delete(int id){
@@ -60,7 +51,7 @@ public class CustomerAPI implements ResourceInterface <CustomerCreateRecord, Cus
     }
     
     public Class<CustomerRead> type(){
-        return CustomerRead.class;
+        return customerManager.type();
     }
 
     public int getNextId(){
