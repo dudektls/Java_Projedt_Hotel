@@ -21,6 +21,7 @@ import java.util.Set;
  */
 class CustomerManager {
     private final Map<String, Set<Integer>> lastNameToId = new HashMap<>();
+    private final Map<String, Set<Integer>> nameToId = new HashMap<>();
     private final Map<String, Integer> phoneNumberToId = new HashMap<>();
     private final CustomerHashMap hashMap = new CustomerHashMap();
     private int nextId;
@@ -77,18 +78,29 @@ class CustomerManager {
         Customer customer = new Customer(lastName, phoneNumber, address, name, id);
         hashMap.putCustomer(customer);
         lastNameToId.computeIfAbsent(lastName, key -> new HashSet<>()).add(id);
+        nameToId.computeIfAbsent(name, key -> new HashSet<>()).add(id);
         phoneNumberToId.put(phoneNumber, id);
         nextId++;
         return ResultCode.SUCCESS;
     }
-    
+
     private void deleteLastNameToId(String lastName, int id){
         Set<Integer> ids = lastNameToId.get(lastName);
         if(ids != null){
             ids.remove(id);
-            
+
             if(ids.isEmpty()){
                 lastNameToId.remove(lastName);
+            }
+        }
+    }
+
+    private void deleteNameToId(String name, int id){
+        Set<Integer> ids = nameToId.get(name);
+        if(ids != null){
+            ids.remove(id);
+            if(ids.isEmpty()){
+                nameToId.remove(name);
             }
         }
     }
@@ -107,19 +119,22 @@ class CustomerManager {
         }
         Customer customer = new Customer(lastName, phoneNumber, address, name, id);
         deleteLastNameToId(oldCustomer.getLastName(), id);
+        deleteNameToId(oldCustomer.getName(), id);
         phoneNumberToId.remove(oldCustomer.getPhoneNumber());
         lastNameToId.computeIfAbsent(lastName, key -> new HashSet<>()).add(id);
+        nameToId.computeIfAbsent(name, key -> new HashSet<>()).add(id);
         phoneNumberToId.put(phoneNumber, id);
         hashMap.putCustomer(customer);
         return ResultCode.SUCCESS;
     }
-    
+
     ResultCode DeleteCustomer(int id){
         Customer customer = hashMap.getCustomer(id);
         if(customer == null){
             return ResultCode.NOT_FOUND;
         }
         deleteLastNameToId(customer.getLastName(),id);
+        deleteNameToId(customer.getName(), id);
         phoneNumberToId.remove(customer.getPhoneNumber());
         hashMap.removeCustomer(id);
         return ResultCode.SUCCESS;
@@ -149,6 +164,7 @@ class CustomerManager {
         Customer customer = new Customer(lastName, phoneNumber, address, name, id);
         phoneNumberToId.put(phoneNumber, id);
         lastNameToId.computeIfAbsent(lastName, key -> new HashSet<>()).add(id);
+        nameToId.computeIfAbsent(name, key -> new HashSet<>()).add(id);
         hashMap.putCustomer(customer);
         return ResultCode.SUCCESS;
     }
@@ -164,6 +180,9 @@ class CustomerManager {
     }
     
     ResultRecord<List<CustomerRead>> searchLastName(String lastName){
+        if(lastName == null){
+            return new ResultRecord<>(ResultCode.INVALID_REQUEST);
+        }
         List<CustomerRead> customers = new ArrayList<>();
         Set<Integer> ids = lastNameToId.get(lastName);
         if(ids == null){
@@ -185,6 +204,28 @@ class CustomerManager {
         return result;
     }
     
+    ResultRecord<List<CustomerRead>> searchName(String name){
+        if(name == null){
+            return new ResultRecord<>(ResultCode.INVALID_REQUEST);
+        }
+        Set<Integer> ids = nameToId.get(name);
+        if(ids == null){
+            return new ResultRecord<>(ResultCode.NOT_FOUND);
+        }
+        List<CustomerRead> customers = new ArrayList<>();
+        for(int id : ids){
+            Customer customer = hashMap.getCustomer(id);
+            if(customer == null){
+                continue;
+            }
+            CustomerRead customerRead = makeCustomerRead(customer);
+            if(customerRead != null){
+                customers.add(customerRead);
+            }
+        }
+        return new ResultRecord<>(customers);
+    }
+
     ResultRecord<CustomerRead> searchPhoneNumber(String phoneNumber){
         if(phoneNumber == null){
             ResultRecord result = new ResultRecord(ResultCode.INVALID_REQUEST);

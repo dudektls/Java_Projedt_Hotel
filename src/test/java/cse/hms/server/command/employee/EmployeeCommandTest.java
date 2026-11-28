@@ -27,8 +27,27 @@ class EmployeeCommandTest {
                         new CreateEmployeeCommand(employee)).code());
         assertEquals("new-user", CommandTestFixture.success(fixture.commands.execute(
                 fixture.managerToken, new ReadEmployeeCommand(2))).loginId());
+        assertEquals(1, CommandTestFixture.success(fixture.commands.execute(
+                fixture.managerToken, new SearchEmployeeLastNameCommand("Park"))).size());
+        assertEquals(1, CommandTestFixture.success(fixture.commands.execute(
+                fixture.managerToken, new SearchEmployeeNameCommand("New"))).size());
+        assertEquals(ResultCode.INVALID_REQUEST, fixture.commands.execute(fixture.managerToken,
+                new SearchEmployeeLastNameCommand(null)).code());
+        assertEquals(ResultCode.FORBIDDEN, fixture.commands.execute(fixture.staffToken,
+                new SearchEmployeeNameCommand("New")).code());
+        assertEquals(ResultCode.SUCCESS, fixture.commands.execute(fixture.managerToken,
+                new UpdateEmployeeCommand(2, new EmployeeCreateRecord(
+                        "new-secret", "new-user", "Choi", "Changed", false))).code());
+        assertEquals(ResultCode.NOT_FOUND, fixture.commands.execute(fixture.managerToken,
+                new SearchEmployeeLastNameCommand("Park")).code());
+        assertEquals(ResultCode.NOT_FOUND, fixture.commands.execute(fixture.managerToken,
+                new SearchEmployeeNameCommand("New")).code());
+        assertEquals(1, CommandTestFixture.success(fixture.commands.execute(
+                fixture.managerToken, new SearchEmployeeNameCommand("Changed"))).size());
         assertEquals(ResultCode.SUCCESS,
                 fixture.commands.execute(fixture.managerToken, new DeleteEmployeeCommand(2)).code());
+        assertEquals(ResultCode.NOT_FOUND, fixture.commands.execute(fixture.managerToken,
+                new SearchEmployeeNameCommand("Changed")).code());
         assertEquals(ResultCode.NOT_FOUND,
                 fixture.commands.execute(fixture.managerToken, new ReadEmployeeCommand(2)).code());
 

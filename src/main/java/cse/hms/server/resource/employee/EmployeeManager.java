@@ -37,6 +37,7 @@ class EmployeeManager {
     private static final String PASSWORD_FORMAT = "pbkdf2-sha256-hmac";
     private final EmployeeHashMap hashMap = new EmployeeHashMap();
     private final Map<String, Set<Integer>> lastNameToId = new HashMap<>();
+    private final Map<String, Set<Integer>> nameToId = new HashMap<>();
     private final Map<String, Integer> loginIdToId = new HashMap<>();
     private final SecureRandom random = new SecureRandom();
     private final byte[] passwordKey;
@@ -195,6 +196,7 @@ class EmployeeManager {
         Employee employee = new Employee(password, loginId, lastName, name, id, role);
         loginIdToId.put(loginId, id);
         lastNameToId.computeIfAbsent(lastName, key -> new HashSet<>()).add(id);
+        nameToId.computeIfAbsent(name, key -> new HashSet<>()).add(id);
         hashMap.putEmployee(employee);
         nextId++;
         return ResultCode.SUCCESS;
@@ -215,19 +217,31 @@ class EmployeeManager {
         Employee employee = new Employee(password, loginId, lastName, name, id, role);
         loginIdToId.remove(oldEmployee.getLoginId());
         deleteLastNameToId(oldEmployee.getLastName(), oldEmployee.getId());
+        deleteNameToId(oldEmployee.getName(), oldEmployee.getId());
         loginIdToId.put(loginId, id);
         lastNameToId.computeIfAbsent(lastName, key -> new HashSet<>()).add(id);
+        nameToId.computeIfAbsent(name, key -> new HashSet<>()).add(id);
         hashMap.putEmployee(employee);
         return ResultCode.SUCCESS;
     }
-    
+
     private void deleteLastNameToId(String lastName, int id){
         Set<Integer> ids = lastNameToId.get(lastName);
         if(ids != null){
             ids.remove(id);
-            
+
             if(ids.isEmpty()){
                 lastNameToId.remove(lastName);
+            }
+        }
+    }
+
+    private void deleteNameToId(String name, int id){
+        Set<Integer> ids = nameToId.get(name);
+        if(ids != null){
+            ids.remove(id);
+            if(ids.isEmpty()){
+                nameToId.remove(name);
             }
         }
     }
@@ -239,6 +253,7 @@ class EmployeeManager {
         }
         loginIdToId.remove(employee.getLoginId());
         deleteLastNameToId(employee.getLastName(), employee.getId());
+        deleteNameToId(employee.getName(), employee.getId());
         hashMap.removeEmployee(id);
         return ResultCode.SUCCESS;
     }
@@ -288,6 +303,7 @@ class EmployeeManager {
         Employee employee = new Employee(password, loginId, lastName, name, id, role);
         loginIdToId.put(loginId, id);
         lastNameToId.computeIfAbsent(lastName, key -> new HashSet<>()).add(id);
+        nameToId.computeIfAbsent(name, key -> new HashSet<>()).add(id);
         hashMap.putEmployee(employee);
         return ResultCode.SUCCESS;
     }
@@ -312,6 +328,9 @@ class EmployeeManager {
     }
     
     ResultRecord<List<EmployeeRead>> searchLastName(String lastName){
+        if(lastName == null){
+            return new ResultRecord<>(ResultCode.INVALID_REQUEST);
+        }
         List<EmployeeRead> employees = new ArrayList<>();
         Set<Integer> ids = lastNameToId.get(lastName);
         if(ids == null){
@@ -330,5 +349,27 @@ class EmployeeManager {
         }
         ResultRecord result = new ResultRecord(employees, ResultCode.SUCCESS);
         return result;
+    }
+
+    ResultRecord<List<EmployeeRead>> searchName(String name){
+        if(name == null){
+            return new ResultRecord<>(ResultCode.INVALID_REQUEST);
+        }
+        Set<Integer> ids = nameToId.get(name);
+        if(ids == null){
+            return new ResultRecord<>(ResultCode.NOT_FOUND);
+        }
+        List<EmployeeRead> employees = new ArrayList<>();
+        for(int id : ids){
+            Employee employee = hashMap.getEmployee(id);
+            if(employee == null){
+                continue;
+            }
+            EmployeeRead employeeRead = makeEmployeeRead(employee);
+            if(employeeRead != null){
+                employees.add(employeeRead);
+            }
+        }
+        return new ResultRecord<>(employees);
     }
 }

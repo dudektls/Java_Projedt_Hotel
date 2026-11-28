@@ -23,18 +23,30 @@ class CustomerCommandTest {
                 fixture.staffToken, new ReadCustomerCommand(0))).name());
         assertEquals(1, CommandTestFixture.success(fixture.commands.execute(
                 fixture.staffToken, new SearchCustomerLastNameCommand("Kim"))).size());
+        assertEquals(1, CommandTestFixture.success(fixture.commands.execute(
+                fixture.staffToken, new SearchCustomerNameCommand("Mina"))).size());
+        assertEquals(ResultCode.INVALID_REQUEST, fixture.commands.execute(fixture.staffToken,
+                new SearchCustomerLastNameCommand(null)).code());
 
         CustomerCreateRecord changed = new CustomerCreateRecord(
-                "Lee", "010-2222", "Seoul", "Mina");
+                "Lee", "010-2222", "Seoul", "Jina");
         assertEquals(ResultCode.SUCCESS, fixture.commands.execute(fixture.staffToken,
                 new UpdateCustomerCommand(0, changed)).code());
         assertEquals(ResultCode.NOT_FOUND, fixture.commands.execute(fixture.staffToken,
                 new SearchCustomerPhoneNumberCommand("010-1111")).code());
+        assertEquals(ResultCode.NOT_FOUND, fixture.commands.execute(fixture.staffToken,
+                new SearchCustomerLastNameCommand("Kim")).code());
+        assertEquals(ResultCode.NOT_FOUND, fixture.commands.execute(fixture.staffToken,
+                new SearchCustomerNameCommand("Mina")).code());
+        assertEquals(1, CommandTestFixture.success(fixture.commands.execute(
+                fixture.staffToken, new SearchCustomerNameCommand("Jina"))).size());
         assertEquals("Lee", CommandTestFixture.success(fixture.commands.execute(
                 fixture.staffToken, new SearchCustomerPhoneNumberCommand("010-2222"))).lastName());
         assertEquals(ResultCode.SUCCESS, fixture.commands.execute(fixture.staffToken,
                 new DeleteCustomerCommand(0)).code());
         assertEquals(ResultCode.NOT_FOUND, fixture.commands.execute(fixture.staffToken,
                 new ReadCustomerCommand(0)).code());
+        assertEquals(ResultCode.NOT_FOUND, fixture.commands.execute(fixture.staffToken,
+                new SearchCustomerNameCommand("Jina")).code());
     }
 }
