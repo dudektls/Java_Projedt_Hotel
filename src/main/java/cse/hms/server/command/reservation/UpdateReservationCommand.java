@@ -1,5 +1,6 @@
 package cse.hms.server.command.reservation;
 
+import cse.hms.server.ResultCode;
 import cse.hms.server.ResultRecord;
 import cse.hms.server.command.Command;
 import cse.hms.server.permission.Permission;
@@ -20,6 +21,12 @@ public final class UpdateReservationCommand extends Command<Void> {
 
     @Override protected ResultRecord<Void> run(ResourceAPI resources,
             PermissionAPI permissions, String token) {
+        if (value == null) return new ResultRecord<>(ResultCode.INVALID_REQUEST);
+        if (!resources.getCustomerapi().read(value.customerId()).isSuccess()
+                || !resources.getEmployeeapi().read(value.employeeId()).isSuccess()
+                || !resources.getRoomapi().read(value.roomId()).isSuccess()) {
+            return new ResultRecord<>(ResultCode.NOT_FOUND);
+        }
         return result(resources.getReservationapi().update(id, value));
     }
 

@@ -1,0 +1,678 @@
+[
+  {
+    "name": "직원 생성",
+    "path": "employee.create",
+    "role": "MANAGER",
+    "description": "직원 생성",
+    "template": {
+      "lowPassword": "1234",
+      "loginId": "staff01",
+      "lastName": "Hong",
+      "name": "Gildong",
+      "role": false
+    },
+    "optional": []
+  },
+  {
+    "name": "직원 조회",
+    "path": "employee.read",
+    "role": "MANAGER",
+    "description": "직원 조회",
+    "template": {
+      "id": 101
+    },
+    "optional": []
+  },
+  {
+    "name": "직원 정보 변경",
+    "path": "employee.update",
+    "role": "MANAGER",
+    "description": "직원 정보 변경",
+    "template": {
+      "id": 101,
+      "value": {
+        "lowPassword": "1234",
+        "loginId": "staff01",
+        "lastName": "Hong",
+        "name": "Gildong",
+        "role": false
+      }
+    },
+    "optional": []
+  },
+  {
+    "name": "직원 삭제",
+    "path": "employee.delete",
+    "role": "MANAGER",
+    "description": "직원 삭제",
+    "template": {
+      "id": 101
+    },
+    "optional": []
+  },
+  {
+    "name": "성으로 직원 검색",
+    "path": "employee.search.lastName",
+    "role": "MANAGER",
+    "description": "성으로 직원 검색",
+    "template": {
+      "value": "Hong"
+    },
+    "optional": []
+  },
+  {
+    "name": "이름으로 직원 검색",
+    "path": "employee.search.name",
+    "role": "MANAGER",
+    "description": "이름으로 직원 검색",
+    "template": {
+      "value": "Gildong"
+    },
+    "optional": []
+  },
+  {
+    "name": "고객 등록",
+    "path": "customer.create",
+    "role": "STAFF",
+    "description": "고객 등록",
+    "template": {
+      "lastName": "Hong",
+      "phoneNumber": "010-1234-5678",
+      "address": "Seoul, Korea",
+      "name": "Gildong"
+    },
+    "optional": []
+  },
+  {
+    "name": "고객 조회",
+    "path": "customer.read",
+    "role": "STAFF",
+    "description": "고객 조회",
+    "template": {
+      "id": 501
+    },
+    "optional": []
+  },
+  {
+    "name": "고객 정보 변경",
+    "path": "customer.update",
+    "role": "STAFF",
+    "description": "고객 정보 변경",
+    "template": {
+      "id": 501,
+      "value": {
+        "lastName": "Hong",
+        "phoneNumber": "010-1234-5678",
+        "address": "Seoul, Korea",
+        "name": "Gildong"
+      }
+    },
+    "optional": []
+  },
+  {
+    "name": "고객 삭제",
+    "path": "customer.delete",
+    "role": "STAFF",
+    "description": "고객 삭제",
+    "template": {
+      "id": 501
+    },
+    "optional": []
+  },
+  {
+    "name": "성으로 고객 검색",
+    "path": "customer.search.lastName",
+    "role": "STAFF",
+    "description": "성으로 고객 검색",
+    "template": {
+      "value": "Hong"
+    },
+    "optional": []
+  },
+  {
+    "name": "전화번호로 고객 검색",
+    "path": "customer.search.phone",
+    "role": "STAFF",
+    "description": "전화번호로 고객 검색",
+    "template": {
+      "value": "010-1234-5678"
+    },
+    "optional": []
+  },
+  {
+    "name": "이름으로 고객 검색",
+    "path": "customer.search.name",
+    "role": "STAFF",
+    "description": "이름으로 고객 검색",
+    "template": {
+      "value": "Gildong"
+    },
+    "optional": []
+  },
+  {
+    "name": "객실 추가",
+    "path": "room.create",
+    "role": "MANAGER",
+    "description": "객실 추가",
+    "template": {
+      "roomNumber": 101,
+      "defaultRate": 100000,
+      "rate": 120000,
+      "rateChangeReason": "Peak season",
+      "occupied": false
+    },
+    "optional": [
+      "rateChangeReason"
+    ]
+  },
+  {
+    "name": "객실 조회",
+    "path": "room.read",
+    "role": "STAFF",
+    "description": "객실 조회",
+    "template": {
+      "id": 11
+    },
+    "optional": []
+  },
+  {
+    "name": "객실 정보 변경",
+    "path": "room.update",
+    "role": "MANAGER",
+    "description": "객실 정보 변경",
+    "template": {
+      "id": 11,
+      "value": {
+        "roomNumber": 101,
+        "defaultRate": 100000,
+        "rate": 120000,
+        "rateChangeReason": "Peak season",
+        "occupied": false
+      }
+    },
+    "optional": [
+      "value.rateChangeReason"
+    ]
+  },
+  {
+    "name": "객실 삭제",
+    "path": "room.delete",
+    "role": "MANAGER",
+    "description": "객실 삭제",
+    "template": {
+      "id": 11
+    },
+    "optional": []
+  },
+  {
+    "name": "객실 번호로 검색",
+    "path": "room.search.number",
+    "role": "STAFF",
+    "description": "객실 번호로 검색",
+    "template": {
+      "id": 101
+    },
+    "optional": []
+  },
+  {
+    "name": "사용 가능 객실 목록",
+    "path": "room.available",
+    "role": "STAFF",
+    "description": "사용 가능 객실 목록",
+    "template": null,
+    "optional": []
+  },
+  {
+    "name": "예약 생성",
+    "path": "reservation.create",
+    "role": "STAFF",
+    "description": "예약 생성 (checkIn/checkOut 모두 필수)",
+    "template": {
+      "customerId": 501,
+      "employeeId": 101,
+      "roomId": 11,
+      "guestsNumber": 2,
+      "creditNumber": "4111-1111-1111-1111",
+      "price": 200000,
+      "reservationStatus": "RESERVED",
+      "paymentStatus": "UNPAID",
+      "checkIn": "2026-11-01T15:00",
+      "checkOut": "2026-11-03T11:00",
+      "expectedCheckIn": "2026-11-01T15:00",
+      "expectedCheckOut": "2026-11-03T11:00"
+    },
+    "optional": [
+      "creditNumber"
+    ]
+  },
+  {
+    "name": "예약 조회",
+    "path": "reservation.read",
+    "role": "STAFF",
+    "description": "예약 조회",
+    "template": {
+      "id": 3001
+    },
+    "optional": []
+  },
+  {
+    "name": "예약 수정",
+    "path": "reservation.update",
+    "role": "STAFF",
+    "description": "예약 수정",
+    "template": {
+      "id": 3001,
+      "value": {
+        "customerId": 501,
+        "employeeId": 101,
+        "roomId": 11,
+        "guestsNumber": 2,
+        "creditNumber": "4111-1111-1111-1111",
+        "price": 200000,
+        "reservationStatus": "RESERVED",
+        "paymentStatus": "UNPAID",
+        "checkIn": "2026-11-01T15:00",
+        "checkOut": "2026-11-03T11:00",
+        "expectedCheckIn": "2026-11-01T15:00",
+        "expectedCheckOut": "2026-11-03T11:00"
+      }
+    },
+    "optional": [
+      "value.creditNumber"
+    ]
+  },
+  {
+    "name": "예약 삭제",
+    "path": "reservation.delete",
+    "role": "STAFF",
+    "description": "예약 삭제",
+    "template": {
+      "id": 3001
+    },
+    "optional": []
+  },
+  {
+    "name": "체크인",
+    "path": "reservation.checkin",
+    "role": "STAFF",
+    "description": "체크인",
+    "template": {
+      "id": 3001
+    },
+    "optional": []
+  },
+  {
+    "name": "체크아웃 + 체크아웃 영수증 자동 생성",
+    "path": "reservation.checkout",
+    "role": "STAFF",
+    "description": "체크아웃 + 체크아웃 영수증 자동 생성",
+    "template": {
+      "id": 3001
+    },
+    "optional": []
+  },
+  {
+    "name": "객실별 예약 목록",
+    "path": "reservation.searchByRoomId",
+    "role": "STAFF",
+    "description": "객실별 예약 목록",
+    "template": {
+      "id": 11
+    },
+    "optional": []
+  },
+  {
+    "name": "예약의 음식 주문 조회",
+    "path": "reservation.foodOrders",
+    "role": "STAFF",
+    "description": "예약의 음식 주문 조회",
+    "template": {
+      "id": 3001
+    },
+    "optional": []
+  },
+  {
+    "name": "메뉴 추가",
+    "path": "food.create",
+    "role": "MANAGER",
+    "description": "메뉴 추가",
+    "template": {
+      "name": "Club Sandwich",
+      "mealType": "LUNCH",
+      "defaultPrice": 15000,
+      "price": 17000,
+      "priceChangeReason": "Price adjustment",
+      "available": true
+    },
+    "optional": [
+      "priceChangeReason"
+    ]
+  },
+  {
+    "name": "메뉴 조회",
+    "path": "food.read",
+    "role": "STAFF",
+    "description": "메뉴 조회",
+    "template": {
+      "id": 901
+    },
+    "optional": []
+  },
+  {
+    "name": "메뉴 변경",
+    "path": "food.update",
+    "role": "MANAGER",
+    "description": "메뉴 변경",
+    "template": {
+      "id": 901,
+      "value": {
+        "name": "Club Sandwich",
+        "mealType": "LUNCH",
+        "defaultPrice": 15000,
+        "price": 17000,
+        "priceChangeReason": "Price adjustment",
+        "available": true
+      }
+    },
+    "optional": [
+      "value.priceChangeReason"
+    ]
+  },
+  {
+    "name": "메뉴 삭제",
+    "path": "food.delete",
+    "role": "MANAGER",
+    "description": "메뉴 삭제",
+    "template": {
+      "id": 901
+    },
+    "optional": []
+  },
+  {
+    "name": "메뉴 이름 검색",
+    "path": "food.search.name",
+    "role": "STAFF",
+    "description": "메뉴 이름 검색",
+    "template": {
+      "value": "Sandwich"
+    },
+    "optional": []
+  },
+  {
+    "name": "음식 주문 생성",
+    "path": "food.order.create",
+    "role": "STAFF",
+    "description": "음식 주문 생성 (ROOM_SERVICE는 reservationId+roomId 필수)",
+    "template": {
+      "items": [
+        {
+          "foodId": 901,
+          "quantity": 2
+        }
+      ],
+      "serviceType": "ROOM_SERVICE",
+      "reservationId": 3001,
+      "roomId": 11,
+      "serviceAt": "2026-11-01T19:00",
+      "status": "RESERVED",
+      "paymentType": "ROOM_CHARGE",
+      "paidAmount": 0
+    },
+    "optional": [
+      "reservationId",
+      "roomId"
+    ]
+  },
+  {
+    "name": "음식 주문 조회",
+    "path": "food.order.read",
+    "role": "STAFF",
+    "description": "음식 주문 조회",
+    "template": {
+      "id": 6001
+    },
+    "optional": []
+  },
+  {
+    "name": "음식 주문 수정",
+    "path": "food.order.update",
+    "role": "STAFF",
+    "description": "음식 주문 수정",
+    "template": {
+      "id": 6001,
+      "value": {
+        "items": [
+          {
+            "foodId": 901,
+            "quantity": 2
+          }
+        ],
+        "serviceType": "ROOM_SERVICE",
+        "reservationId": 3001,
+        "roomId": 11,
+        "serviceAt": "2026-11-01T19:00",
+        "status": "RESERVED",
+        "paymentType": "ROOM_CHARGE",
+        "paidAmount": 0
+      }
+    },
+    "optional": [
+      "value.reservationId",
+      "value.roomId"
+    ]
+  },
+  {
+    "name": "음식 주문 취소",
+    "path": "food.order.delete",
+    "role": "STAFF",
+    "description": "음식 주문 취소",
+    "template": {
+      "id": 6001
+    },
+    "optional": []
+  },
+  {
+    "name": "청구서 수동 생성",
+    "path": "bill.create",
+    "role": "MANAGER",
+    "description": "청구서 수동 생성",
+    "template": {
+      "billType": "CHECKOUT",
+      "reservationId": 3001,
+      "customerId": 501,
+      "roomId": 11,
+      "foodOrderIds": [
+        6001
+      ],
+      "lines": [
+        {
+          "description": "Room charge",
+          "amount": 200000
+        }
+      ],
+      "paymentType": "CREDIT",
+      "paidAmount": 234000
+    },
+    "optional": [
+      "reservationId",
+      "customerId",
+      "roomId"
+    ]
+  },
+  {
+    "name": "청구서 조회",
+    "path": "bill.read",
+    "role": "STAFF",
+    "description": "청구서 조회",
+    "template": {
+      "id": 8001
+    },
+    "optional": []
+  },
+  {
+    "name": "청구서 수정",
+    "path": "bill.update",
+    "role": "MANAGER",
+    "description": "청구서 수정",
+    "template": {
+      "id": 8001,
+      "value": {
+        "billType": "CHECKOUT",
+        "reservationId": 3001,
+        "customerId": 501,
+        "roomId": 11,
+        "foodOrderIds": [
+          6001
+        ],
+        "lines": [
+          {
+            "description": "Room charge",
+            "amount": 200000
+          }
+        ],
+        "paymentType": "CREDIT",
+        "paidAmount": 234000
+      }
+    },
+    "optional": [
+      "value.reservationId",
+      "value.customerId",
+      "value.roomId"
+    ]
+  },
+  {
+    "name": "청구서 삭제",
+    "path": "bill.delete",
+    "role": "MANAGER",
+    "description": "청구서 삭제",
+    "template": {
+      "id": 8001
+    },
+    "optional": []
+  },
+  {
+    "name": "식사 주문 영수증 생성",
+    "path": "bill.create.meal",
+    "role": "STAFF",
+    "description": "식사 주문 영수증 생성",
+    "template": {
+      "id": 6001
+    },
+    "optional": []
+  },
+  {
+    "name": "체크아웃 영수증 생성",
+    "path": "bill.create.checkout",
+    "role": "STAFF",
+    "description": "체크아웃 영수증 생성",
+    "template": {
+      "id": 3001
+    },
+    "optional": []
+  },
+  {
+    "name": "예약별 영수증 목록",
+    "path": "bill.searchByReservationId",
+    "role": "STAFF",
+    "description": "예약별 영수증 목록",
+    "template": {
+      "id": 3001
+    },
+    "optional": []
+  },
+  {
+    "name": "객실별 영수증 목록",
+    "path": "bill.searchByRoomId",
+    "role": "STAFF",
+    "description": "객실별 영수증 목록",
+    "template": {
+      "id": 11
+    },
+    "optional": []
+  },
+  {
+    "name": "운영 정책 조회",
+    "path": "policy.read",
+    "role": "MANAGER",
+    "description": "운영 정책 조회",
+    "template": null,
+    "optional": []
+  },
+  {
+    "name": "운영 정책 변경",
+    "path": "policy.update",
+    "role": "MANAGER",
+    "description": "운영 정책 변경",
+    "template": {
+      "autoCancelTime": "18:00",
+      "lateCheckOutTime": "11:00",
+      "guaranteedPaymentTime": "18:00",
+      "lateCheckOutExtraNights": 1,
+      "modifiedAt": "2026-11-01T09:00"
+    },
+    "optional": []
+  },
+  {
+    "name": "객실 점유율",
+    "path": "report.occupancy",
+    "role": "MANAGER",
+    "description": "객실 점유율 (실제 투숙 기준)",
+    "template": {
+      "from": "2026-11-01",
+      "to": "2026-11-30"
+    },
+    "optional": []
+  },
+  {
+    "name": "예상 점유율",
+    "path": "report.occupancy.forecast",
+    "role": "MANAGER",
+    "description": "예상 점유율 (예약 기준)",
+    "template": {
+      "from": "2026-11-01",
+      "to": "2026-11-30"
+    },
+    "optional": []
+  },
+  {
+    "name": "요금 예외",
+    "path": "report.exception",
+    "role": "MANAGER",
+    "description": "요금 예외 (객실 요금/메뉴 가격 변경 내역)",
+    "template": {
+      "from": "2026-11-01",
+      "to": "2026-11-30"
+    },
+    "optional": []
+  },
+  {
+    "name": "객실 매출",
+    "path": "report.revenue.room",
+    "role": "MANAGER",
+    "description": "객실 매출 (CHECKOUT 영수증 집계)",
+    "template": {
+      "from": "2026-11-01",
+      "to": "2026-11-30"
+    },
+    "optional": []
+  },
+  {
+    "name": "음식 매출",
+    "path": "report.revenue.food",
+    "role": "MANAGER",
+    "description": "음식 매출 (MEAL 영수증 집계, 채널별)",
+    "template": {
+      "from": "2026-11-01",
+      "to": "2026-11-30"
+    },
+    "optional": []
+  },
+  {
+    "name": "전체 리소스 파일 저장",
+    "path": "resource.save",
+    "role": "없음",
+    "description": "전체 리소스 파일 저장 (서버 운영 명령)",
+    "template": null,
+    "optional": []
+  }
+]

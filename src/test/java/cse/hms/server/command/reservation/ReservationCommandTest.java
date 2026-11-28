@@ -25,8 +25,9 @@ class ReservationCommandTest {
                 CommandTestFixture.room(101)));
 
         ReservationCreateRecord original = CommandTestFixture.reservation(0, 0);
-        assertEquals(ResultCode.SUCCESS, fixture.commands.execute(fixture.staffToken,
-                new CreateReservationCommand(original)).code());
+        int createdId = CommandTestFixture.success(fixture.commands.execute(fixture.staffToken,
+                new CreateReservationCommand(original))).reservationId();
+        assertEquals(0, createdId);
         assertEquals(1, CommandTestFixture.success(fixture.commands.execute(
                 fixture.staffToken, new SearchReservationsByRoomIdCommand(0))).size());
         assertEquals(ResultCode.NOT_FOUND, fixture.commands.execute(fixture.staffToken,
@@ -42,7 +43,7 @@ class ReservationCommandTest {
         assertEquals(new BigDecimal("120"), CommandTestFixture.success(fixture.commands.execute(
                 fixture.staffToken, new ReadReservationCommand(0))).price());
         assertEquals(ResultCode.SUCCESS,
-                fixture.commands.execute(fixture.staffToken, new CheckInCommand(0)).code());
+                fixture.commands.execute(fixture.staffToken, new CheckInCommand(createdId)).code());
         assertEquals(ResultCode.SUCCESS,
                 fixture.commands.execute(fixture.staffToken, new CheckOutCommand(0)).code());
         assertEquals(ReservationStatus.CHECKED_OUT,
@@ -51,5 +52,17 @@ class ReservationCommandTest {
         assertEquals(1, fixture.resources.getBillsapi().getNextId());
         assertEquals(ResultCode.NOT_FOUND, fixture.commands.execute(fixture.staffToken,
                 new DeleteReservationCommand(99)).code());
+    }
+
+    @Test
+    void reservationWithMissingRoomIsRejectedBeforeCheckIn() throws IOException {
+        CommandTestFixture fixture = new CommandTestFixture(directory);
+        assertEquals(ResultCode.SUCCESS, fixture.resources.getCustomerapi().create(
+                new CustomerCreateRecord("Lee", "010-2222", "Busan", "Guest")));
+        ReservationCreateRecord invalid = CommandTestFixture.reservation(0, 101);
+
+        assertEquals(ResultCode.NOT_FOUND, fixture.commands.execute(fixture.staffToken,
+                new CreateReservationCommand(invalid)).code());
+        assertEquals(0, fixture.resources.getReservationapi().getNextId());
     }
 }

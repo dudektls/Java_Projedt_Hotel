@@ -73,4 +73,13 @@ public class EmployeeAPI implements ResourceInterface<EmployeeCreateRecord, Empl
     public int getNextId(){
         return employeeManager.getNextId();
     }
+
+    public ResultRecord<List<EmployeeRead>> searchLastName(String lastName){
+        ResultRecord<List<EmployeeRead>> result = employeeManager.searchLastName(lastName);
+        return result == null ? new ResultRecord<>(ResultCode.NOT_FOUND) : result;
+    }
+
+    public ResultRecord<List<EmployeeRead>> searchName(String name){
+        return employeeManager.searchName(name);
+    }
 }
