@@ -1,15 +1,24 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-
 package cse.hms.server.communication;
 
-/**
- *
- * @author namgyumo
- * @since 2026. 10. 16.
- */
-public class CommunicationAPI {
+import cse.hms.server.ResultCode;
 
+/** JSON 수신·송신과 연결별 세션 저장을 담당하는 진입점. */
+public class CommunicationAPI {
+    private final CommunicationManager manager;
+
+    public CommunicationAPI() {
+        manager = new CommunicationManager();
+    }
+
+    public ResultCode start(int port, MessageHandler handler) {
+        return manager.start(port, handler);
+    }
+
+    public ResultCode stop() {
+        return manager.stop();
+    }
+
+    public int localPort() {
+        return manager.localPort();
+    }
 }
